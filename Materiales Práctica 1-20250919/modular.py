@@ -44,8 +44,7 @@ def es_primo(n:int)->bool:
         if n % i == 0:
             return False
     return True
-
-puta
+ #daddwaduaw
 
 def lista_primos(a,b)-> List[int]:
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
