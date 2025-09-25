@@ -118,6 +118,9 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
+    if b > a:  #preguntar a David
+        a, b = b, a
+
     while b: # cuando b == 0 sale del bucle
         a, b = b, a % b #Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
     return abs(a)
@@ -228,7 +231,46 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
     pass
 
 
+    
 def inversa_mod_p(n:int,p:int)->int:
+
+
+
+    """ Calcula la inversa de un número n módulo p.
+
+    Args:
+        n (int): Número que se desea invertir
+        p (int): Módulo.
+    
+    Returns:
+        int: Entero x entre 0 y p-1 tal que n*x es congruente con 1 módulo p.
+
+    Raises:
+        ZeroDivisionError: Si el módulo es 0 o si n no es invertible módulo p.
+    
+    Examples:
+        inversa_mod_p(2,7)=4
+    """
+    if p == 0: #error si el modulo es 0
+        raise ZeroDivisionError("El módulo no puede ser 0")
+    p_inicial = p
+    n = n % p #hago los numeros mas pequeños para tener una operacion mas sencilla
+    if n == 0: # si me sale n = 0 son divisibles y no hay inversa
+        raise ZeroDivisionError(f"{n} no tiene inversa módulo {p}")
+
+    # Algoritmo extendido de Euclides
+    a, a_next = 0, 1
+    b, b_next = p, n
+
+    while b_next != 0:
+        div_Z = b // b_next
+        a, a_next = a_next, a - div_Z * a_next
+        b, b_next = b_next, b - div_Z * b_next
+
+    if b != 1:
+        raise ZeroDivisionError(f"{n} no es invertible módulo {p_inicial}")
+
+    return b % p_inicial
     """ Calcula la inversa de un número n módulo p.
 
     Args:
