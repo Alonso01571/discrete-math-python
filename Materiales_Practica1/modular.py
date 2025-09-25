@@ -47,13 +47,6 @@ def es_primo(n:int)->bool:
  #daddwaduaw
 
 def lista_primos(a,b)-> List[int]:
-    lista_prime = []
-    if b <= 2:
-        return lista_prime
-    for i in range(a,b):
-        if es_primo(i):
-            lista_prime.append(i)
-    return lista_prime
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
 
     Args:
@@ -68,7 +61,14 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    pass
+
+    lista_prime = []
+    if b <= 2:
+        return lista_prime
+    for i in range(a,b):
+        if es_primo(i):
+            lista_prime.append(i)
+    return lista_prime
 
 
 
@@ -92,6 +92,8 @@ def factorizar(n:int)->Dict[int,int]:
 
 
 def mcd(a:int,b:int)->int:
+
+    
     """ Calcula el máximo común divisor de dos enteros a y b.
     Args:
         a (int): Primer entero.
@@ -105,7 +107,10 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
-    pass
+    while b: # cuando b == 0 sale del bucle
+        a, b = b, a % b #Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
+    return abs(a)
+
 
 def bezout(n:int, m:int) -> Tuple[int,int,int]:
     """ Calcula el máximo común divisor d de dos enteros a y b junto con dos enteros x e y tales que
@@ -129,6 +134,11 @@ def bezout(n:int, m:int) -> Tuple[int,int,int]:
 
 
 def mcd_n(nlist:List[int])->int:
+    a = nlist[0]
+    for b in nlist[1:]:
+        while b:
+            a, b = b, a % b
+    return abs(a)
     """ Dados una lista de enteros, devuelve el máximo divisor común a todos ellos.
     Args:
         nList (List[int]): Lista de enteros.        
