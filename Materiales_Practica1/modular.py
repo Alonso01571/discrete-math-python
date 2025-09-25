@@ -144,12 +144,7 @@ def bezout(n:int, m:int) -> Tuple[int,int,int]:
     pass
 
 
-def mcd_n(nlist:List[int])->int:
-    a = nlist[0]
-    for b in nlist[1:]:
-        while b:
-            a, b = b, a % b
-    return abs(a)
+def mcd_n(numlist:List[int])->int:
     """ Dados una lista de enteros, devuelve el máximo divisor común a todos ellos.
     Args:
         nList (List[int]): Lista de enteros.        
@@ -162,8 +157,12 @@ def mcd_n(nlist:List[int])->int:
     Examples:
         mcd([4,10,14])=2
     """
-    #Opcional
-    pass
+    a = numlist[0]
+    for b in numlist[1:]:
+        while b:
+            a, b = b, a % b
+    return abs(a)
+
 
 
 def bezout_n(nlist:List[int])->Tuple[int,List[int]]:
@@ -202,7 +201,10 @@ def coprimos(n:int,m:int)->bool:
         coprimos(14,20)=False
         coprimos(14,15)=True
     """
-    pass
+    while m: # No se llama a mcd porque tardaria mas
+        n, m = m, n % m
+    return abs(n) == 1
+
 
 
 def potencia_mod_p(base:int, exp:int, p:int) -> int:
