@@ -47,6 +47,13 @@ def es_primo(n:int)->bool:
  #daddwaduaw
 
 def lista_primos(a,b)-> List[int]:
+    lista_prime = []
+    if b <= 2:
+        return lista_prime
+    for i in range(a,b):
+        if es_primo(i):
+            lista_prime.append(i)
+    return lista_prime
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
 
     Args:
