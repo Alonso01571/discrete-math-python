@@ -14,6 +14,7 @@ Librería para la realización de cálculos y resolución de problemas de aritm�
 """
 
 from typing import Tuple, List, Dict
+import numpy as np
 
 class IncompatibleEquationError(Exception):
     pass
@@ -44,7 +45,7 @@ def es_primo(n:int)->bool:
         if n % i == 0:
             return False
     return True
- #daddwaduaw
+
 
 def lista_primos(a,b)-> List[int]:
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
@@ -61,8 +62,15 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    pass
-
+    # Igual hay que poner condiciones como si a y b son el mismo numero o si a es 0 o b es 1
+    primos = []
+    numero_de_primos = int(b/np.log(b)) - int(a/np.log(a)) # No se si se puede
+    for i in range(a, b):
+        if es_primo(i):
+            primos.append(i)
+        if len(primos) == numero_de_primos:
+            return primos
+    return primos
 
 
 def factorizar(n:int)->Dict[int,int]:
@@ -81,7 +89,19 @@ def factorizar(n:int)->Dict[int,int]:
         factorizar(12)={2: 2, 3: 1}
         factorizar(0)={}
     """
-    pass
+    if n == 0: # No se si tambien es necesario para n = 1
+        return {}
+    factorizacion = {}
+    primos = lista_primos(2, n+1)
+    for i in primos:
+        if n%i == 0:
+            exponente = 0
+            while n%i == 0:
+                n //= i
+                exponente += 1
+            factorizacion[i] = exponente
+        if n == 1:
+            return factorizacion
 
 
 def mcd(a:int,b:int)->int:
