@@ -62,13 +62,19 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    lista_prime = []
-    if b <= 2:
-        return lista_prime
-    for i in range(a,b):
-        if es_primo(i):
-            lista_prime.append(i)
-    return lista_prime
+    if n == 0: # No se si tambien es necesario para n = 1
+        return {}
+    factorizacion = {}
+    primos = lista_primos(2, n+1)
+    for i in primos:
+        if n%i == 0:
+            exponente = 0
+            while n%i == 0:
+                n //= i
+                exponente += 1
+            factorizacion[i] = exponente
+        if n == 1:
+            return factorizacion
 
 
 def factorizar(n:int)->Dict[int,int]:
@@ -102,9 +108,7 @@ def factorizar(n:int)->Dict[int,int]:
             return factorizacion
 
 
-def mcd(a:int,b:int)->int:
-
-    
+def mcd(a:int,b:int)->int:    
     """ Calcula el máximo común divisor de dos enteros a y b.
     Args:
         a (int): Primer entero.
@@ -165,7 +169,6 @@ def mcd_n(numlist:List[int])->int:
         while b:
             a, b = b, a % b
     return abs(a)
-
 
 
 def bezout_n(nlist:List[int])->Tuple[int,List[int]]:
@@ -230,12 +233,8 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
     """
     pass
 
-
     
 def inversa_mod_p(n:int,p:int)->int:
-
-
-
     """ Calcula la inversa de un número n módulo p.
 
     Args:
@@ -271,22 +270,13 @@ def inversa_mod_p(n:int,p:int)->int:
         raise ZeroDivisionError(f"{n} no es invertible módulo {p_inicial}")
 
     return b % p_inicial
-    """ Calcula la inversa de un número n módulo p.
 
-    Args:
-        n (int): Número que se desea invertir
-        p (int): Módulo.
-    
-    Returns:
-        int: Entero x entre 0 y p-1 tal que n*x es congruente con 1 módulo p.
-
-    Raises:
-        ZeroDivisionError: Si el módulo es 0 o si n no es invertible módulo p.
-    
-    Examples:
-        inversa_mod_p(2,7)=4
-    """
-    pass
+    verificar = True
+    contador = 1
+    while verificar:
+        if (n*contador) % p == 1:
+            return contador
+        contador += 1
 
 
 def euler(n:int)->int:
