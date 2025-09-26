@@ -90,8 +90,9 @@ def factorizar(n:int)->Dict[int,int]:
         factorizar(12)={2: 2, 3: 1}
         factorizar(0)={}
     """
-    if n <= 1: # No se si tambien es necesario para n = 1
+    if n == 0: # No se si tambien es necesario para n = 1
         return {}
+    n = np.abs(n)
     factorizacion = {}
     primos = lista_primos(2, n+1)
     for i in primos:
