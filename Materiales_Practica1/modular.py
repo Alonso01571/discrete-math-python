@@ -90,7 +90,7 @@ def factorizar(n:int)->Dict[int,int]:
         factorizar(12)={2: 2, 3: 1}
         factorizar(0)={}
     """
-    if n == 0: # No se si tambien es necesario para n = 1
+    if n <= 1: # No se si tambien es necesario para n = 1
         return {}
     factorizacion = {}
     primos = lista_primos(2, n+1)
@@ -119,7 +119,7 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
-    if b > a:  #preguntar a David
+    if b > a:  #probar
         a, b = b, a
 
     while b: # cuando b == 0 sale del bucle
