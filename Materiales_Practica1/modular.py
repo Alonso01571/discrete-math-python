@@ -120,8 +120,8 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
-    if b > a:  #probar
-        a, b = b, a
+    # if b > a:  #probar
+    #     a, b = b, a
 
     while b: # cuando b == 0 sale del bucle
         a, b = b, a % b #Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
