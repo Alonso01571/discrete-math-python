@@ -37,7 +37,7 @@ def es_primo(n:int)->bool:
         es_primo(5)=True
         es_primo(4)=False
     """
-    if n == 1 or n == 0:
+    if n <= 1:
         return False
     if n % 2 == 0:
         return False
