@@ -62,19 +62,16 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    if n == 0: # No se si tambien es necesario para n = 1
-        return {}
-    factorizacion = {}
-    primos = lista_primos(2, n+1)
-    for i in primos:
-        if n%i == 0:
-            exponente = 0
-            while n%i == 0:
-                n //= i
-                exponente += 1
-            factorizacion[i] = exponente
-        if n == 1:
-            return factorizacion
+    primos = []
+    numero_de_primos = int(b/np.log(b)) - int(a/np.log(a)) # No se si se puede
+    if b <= 2:
+        return primos
+    for i in range(a, b):
+        if es_primo(i):
+            primos.append(i)
+        if len(primos) == numero_de_primos:
+            return primos
+    return primos
 
 
 def factorizar(n:int)->Dict[int,int]:
