@@ -246,18 +246,6 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return (half * half) % p
     else:
         return (base * potencia_mod_p(base, exp-1, p)) % p
-    base = base % p
-    if es_primo(p):
-        if base % p != 0:
-            exp = exp % (p-1)
-    else: 
-        g = mcd(base, p)
-        if g != 1:
-            base, p = base//g, p//g
-            return potencia_mod_p(base, exp, p)
-        exp = exp % euler(p)
-    return (base ** exp) % p
-
 
     
 def inversa_mod_p(n:int,p:int)->int:
@@ -342,7 +330,22 @@ def legendre(n:int,p:int)->int:
         legendre(2,7)=1
         legendre(10,5)=0
     """
-    pass
+    if p == 0:
+        raise ZeroDivisionError
+    x = n % p
+    if x == 0:
+        return 0
+    if p == 2: # caso especial de p primo par, no usamos criterio de Euler
+        if n % 2 == 0:
+            return 0
+        return 1
+    # para p primo par usamos criterio de Euler
+    exp = (p-1)//2 # siemre funciona porque p es primo impar
+    congruencia = potencia_mod_p(n, exp, p)
+    if congruencia == 1:
+        return 1
+    return -1
+
 
 
 def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int])->Tuple[int,int]:
