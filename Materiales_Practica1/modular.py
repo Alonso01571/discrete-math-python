@@ -14,7 +14,6 @@ Librería para la realización de cálculos y resolución de problemas de aritm�
 """
 
 from typing import Tuple, List, Dict
-import numpy as np
 
 class IncompatibleEquationError(Exception):
     pass
@@ -64,15 +63,10 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    primos = []
-    numero_de_primos = int(b/np.log(b)) - int(a/np.log(a)) # No se si se puede
-    if b <= 2:
-        return primos
+    primos = [] # Vemos despues como hacerlo mas eficiente
     for i in range(a, b):
         if es_primo(i):
             primos.append(i)
-        if len(primos) == numero_de_primos:
-            return primos
     return primos
 
 
@@ -92,11 +86,11 @@ def factorizar(n:int)->Dict[int,int]:
         factorizar(12)={2: 2, 3: 1}
         factorizar(0)={}
     """
-    if n == 0: # No se si tambien es necesario para n = 1
+    if n == 0:
         return {}
-    n = np.abs(n)
+    n = abs(n)
     factorizacion = {}
-    primos = lista_primos(2, n+1)
+    primos = lista_primos(2, int(n**0.5)+1)
     for i in primos:
         if n%i == 0:
             exponente = 0
@@ -106,6 +100,9 @@ def factorizar(n:int)->Dict[int,int]:
             factorizacion[i] = exponente
         if n == 1:
             return factorizacion
+    if n > 1:
+        factorizacion[n] = 1
+    return factorizacion
 
 
 def mcd(a:int,b:int)->int:    
@@ -148,7 +145,13 @@ def bezout(n:int, m:int) -> Tuple[int,int,int]:
     Examples:
         bezout(6,10)=(2,2,-1)
     """
-    pass
+    x0, y0, x1, y1 = 1, 0, 0, 1
+    while m:
+        numero_de_divisiones = n // m
+        n, m = m, n % m
+        x0, x1 = x1, x0-numero_de_divisiones*x1
+        y0, y1 = y1, y0-numero_de_divisiones*y1
+    return n, x0, y0
 
 
 def mcd_n(numlist:List[int])->int:
@@ -172,7 +175,6 @@ def mcd_n(numlist:List[int])->int:
 
 
 def bezout_n(nlist:List[int])->Tuple[int,List[int]]:
-    #Opcional
     """ Dada una lista de enteros [a_1,...,a_n], devuelve el máximo divisor común d a todos ellos y una
     lista de coeficientes [x_1,...,x_n] tal que
         d=a_1*x_1+...a_n*x_n
@@ -189,6 +191,7 @@ def bezout_n(nlist:List[int])->Tuple[int,List[int]]:
     Examples
         bezout_n([4,10,14])=(2,[-2,1,0])
     """
+    #Opcional
     pass
 
 
@@ -212,7 +215,6 @@ def coprimos(n:int,m:int)->bool:
     return abs(n) == 1
 
 
-
 def potencia_mod_p(base:int, exp:int, p:int) -> int:
     """ Calcula potencias módulo p.
 
@@ -231,7 +233,31 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
     Examples:
         potencia_mod_p(2,3,7)=1
     """
-    pass
+    if p == 0 or (base == 0 and exp == 0):
+        raise ZeroDivisionError
+    if p == 1:
+        return 0
+    if exp == 0:
+        return 1
+    if exp == 1:
+        return base % p
+    if exp % 2 == 0:
+        half = potencia_mod_p(base, exp//2, p)
+        return (half * half) % p
+    else:
+        return (base * potencia_mod_p(base, exp-1, p)) % p
+    base = base % p
+    if es_primo(p):
+        if base % p != 0:
+            exp = exp % (p-1)
+    else: 
+        g = mcd(base, p)
+        if g != 1:
+            base, p = base//g, p//g
+            return potencia_mod_p(base, exp, p)
+        exp = exp % euler(p)
+    return (base ** exp) % p
+
 
     
 def inversa_mod_p(n:int,p:int)->int:
@@ -250,33 +276,24 @@ def inversa_mod_p(n:int,p:int)->int:
     Examples:
         inversa_mod_p(2,7)=4
     """
-    if p == 0: #error si el modulo es 0
-        raise ZeroDivisionError("El módulo no puede ser 0")
-    p_inicial = p
+    if p == 0:
+        raise ZeroDivisionError
     n = n % p #hago los numeros mas pequeños para tener una operacion mas sencilla
-    if n == 0: # si me sale n = 0 son divisibles y no hay inversa
+    modulo = p
+    if coprimos(n, p) != 1: # si no son coprimos
         raise ZeroDivisionError(f"{n} no tiene inversa módulo {p}")
+    
+    if n == 1: # Caso trivial
+        return 1
 
     # Algoritmo extendido de Euclides
-    a, a_next = 0, 1
-    b, b_next = p, n
+    x0, x1 = 1, 0
+    while p:
+        numero_de_divisiones = n // p
+        n, p = p, n % p
+        x0, x1 = x1, x0-numero_de_divisiones*x1
 
-    while b_next != 0:
-        div_Z = b // b_next
-        a, a_next = a_next, a - div_Z * a_next
-        b, b_next = b_next, b - div_Z * b_next
-
-    if b != 1:
-        raise ZeroDivisionError(f"{n} no es invertible módulo {p_inicial}")
-
-    return b % p_inicial
-
-    verificar = True
-    contador = 1
-    while verificar:
-        if (n*contador) % p == 1:
-            return contador
-        contador += 1
+    return x0 % modulo
 
 
 def euler(n:int)->int:
@@ -295,7 +312,13 @@ def euler(n:int)->int:
         euler(7)=6
         euler(15)=8
     """
-    pass
+    if n == 1:
+        return 1
+    factores_primos = factorizar(n)
+    resultado = 1
+    for p, i in factores_primos.items():
+        resultado *= (p-1)*p**(i-1)
+    return resultado
 
 
 def legendre(n:int,p:int)->int:
@@ -347,8 +370,30 @@ def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int
         resolverSistema([2;4;6])=(2,3)
         resolverSistema([1;1;3],[4;7;11])=(10,33)        
     """
-    pass
+    congruencias = []
+    for i in range(len(alist)):
+        a, b, p = alist[i], blist[i], plist[i]
+        g = mcd(a,p)
+        if b % g != 0:
+            raise IncompatibleEquationError
+        a, b, p = a//g, b//g, p//g
+        inversa = inversa_mod_p(a, p)
+        n = (inversa * b) % p
+        congruencias.append((n, p))
 
+    m = 1
+    for _, t in congruencias:
+        m *= t
+    
+    resultado = 0
+    for s, t in congruencias:
+        N = m // t
+        x = inversa_mod_p(N, t)
+        coeficiente = s * (N) * x
+        resultado += coeficiente
+    
+    return resultado % m, m
+        
 
 def raiz_mod_p(n:int,p:int)->int:
     """ Encuentra, si existe, una raíz cuadrada para un entero n módulo un número primo p.
