@@ -39,30 +39,18 @@ def es_primo(n:int)->bool:
     """
     if n <= 1:
         return False
-    if n == 2:
+    if n <= 3:
         return True
-    if n % 2 == 0:
+    if n % 2 == 0 or n % 3 == 0:
         return False
-    for i in range(3, int(n**0.5)+1, 2):
+    i = 5
+    w = 2
+    while i * i <= n:
         if n % i == 0:
             return False
+        i += 6
+        w = 6 - w
     return True
-
-    # # Usamos el metodo de Criba Erastóstenes.
-    # # Creamos una lista de bools (True) de longitud n.d
-    # # Marcamos como no primos los múltiplos de cada número primo que encontramos.
-    # # Al final, los números que no fueron marcados son primos.
-    # if n <= 1:
-    #     return False
-    # if n == 2 or n == 3:
-    #     return True
-    # lista = [True] * (n + 1) # Cada indice i representa el indice i, n+1 para incluir el indice n
-    # lista[0] = lista[1] = False
-    # for i in range(2, int(n**0.5) + 1):
-    #     if lista[i] == True:
-    #         for j in range(i**2, n+1, i): # Recorremos la lista desde i^2 hasta n+1 en pasos de i
-    #             lista[j] = False
-    # return lista[n]
     
 
 def lista_primos(a,b)-> List[int]:
@@ -80,8 +68,7 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    """ Devuelve todos los primos en [a,b) usando criba de Eratóstenes segmentada """
-    
+    """ Devuelve todos los primos en [a,b) usando criba de Eratóstenes segmentada """    
     primos = [] # Vemos despues como hacerlo mas eficiente
     for i in range(a, b):
         if es_primo(i):
@@ -330,11 +317,26 @@ def euler(n:int)->int:
     """
     if n == 1:
         return 1
-    factores_primos = factorizar(n)
-    resultado = 1
-    for p, i in factores_primos.items():
-        resultado *= (p-1)*p**(i-1)
-    return resultado
+
+    result = n
+    x = n
+
+    i = 5
+    w = 2
+    while i <= x:
+        if i * i > x:
+            # Si i^2 > x y x > 1, x es primo
+            if x > 1:
+                result -= result // x
+            break
+        if x % i == 0:
+            result -= result // i
+            while x % i == 0:
+                x //= i
+        i += w
+        w = 6 - w  # alterna 2 y 4 → 6k±1
+
+    return result
 
 
 def legendre(n:int,p:int)->int:
