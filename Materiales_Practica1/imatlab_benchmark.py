@@ -22,7 +22,7 @@ import imatlab
 
 #Número de repeticiones de la toma de tiempos.
 #Aumentarlo disminuye efectos aleatorios o casuales en el código, pero aumenta el coste de ejecución.
-NITERS=100
+NITERS=1
 
 def testRun(in_file:str, out_file:str):
     """ Wrapper para timeit y profile que abre los ficheros proporcionados
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     #in_files=["ejemplosComandos.txt"]
     #out_files=["ejemplosSalida.txt"]
     # in_files=["sistemaTest.txt"]
-    # out_files=["sistemaTest_out.txt"]
+    # out_files=["sistemaTest_obtained.txt"]
     
     #Lista de tiempos obtenidos
     runtime=[]
