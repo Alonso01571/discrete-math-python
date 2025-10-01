@@ -71,7 +71,6 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             fout.write("No")
 
     def procesar_coprimos(matches):
-        print(matches)
         a = int(matches[0][0])
         b = int(matches[0][1])
         if coprimos(a, b):

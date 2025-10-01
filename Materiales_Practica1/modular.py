@@ -252,16 +252,7 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return (half * half) % p
     else:
         return (base * potencia_mod_p(base, exp-1, p)) % p
-
-    # """Calcula (a**d) % n de forma eficiente usando exponenciación binaria."""
-    # result = 1
-    # a = a % n
-    # while d > 0:
-    #     if d % 2 == 1:
-    #         result = (result * a) % n
-    #     a = (a * a) % n
-    #     d //= 2
-    # return result
+    
     
 def inversa_mod_p(n:int,p:int)->int:
     """ Calcula la inversa de un número n módulo p.
@@ -315,28 +306,13 @@ def euler(n:int)->int:
         euler(7)=6
         euler(15)=8
     """
-    if n == 1:
-        return 1
-
-    result = n
-    x = n
-
-    i = 5
-    w = 2
-    while i <= x:
-        if i * i > x:
-            # Si i^2 > x y x > 1, x es primo
-            if x > 1:
-                result -= result // x
-            break
-        if x % i == 0:
-            result -= result // i
-            while x % i == 0:
-                x //= i
-        i += w
-        w = 6 - w  # alterna 2 y 4 → 6k±1
-
-    return result
+    if n == 1: 
+        return 1 
+    factores_primos = factorizar(n) 
+    resultado = 1 
+    for p, i in factores_primos.items(): 
+        resultado *= (p-1)*p**(i-1) 
+    return resultado
 
 
 def legendre(n:int,p:int)->int:
