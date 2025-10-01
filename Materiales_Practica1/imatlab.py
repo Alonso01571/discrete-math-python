@@ -216,8 +216,6 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
                 break  # una vez procesada la línea, pasar a la siguiente
         fout.write("\n")
 
-    pass
-        
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         print("Bienvenido al modo Interactivo, escriba el comando deseado o deje una linea vacia para salir")
