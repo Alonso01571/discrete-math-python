@@ -163,7 +163,7 @@ def run_commands(fin:TextIO,fout:TextIO):
         fout.write("\n")
 
 
-if __name__ == "_main_":
+if __name__ == "__main__":
     if len(sys.argv) == 1:
         print("IMAT-LAB | modo interactivo. Escribe un comando o línea vacía para salir.")
         while True:

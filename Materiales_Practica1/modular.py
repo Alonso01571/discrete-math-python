@@ -14,6 +14,7 @@ Librería para la realización de cálculos y resolución de problemas de aritm�
 """
 
 from typing import Tuple, List, Dict
+import math
 
 class IncompatibleEquationError(Exception):
     pass
@@ -36,17 +37,22 @@ def es_primo(n:int)->bool:
         es_primo(5)=True
         es_primo(4)=False
     """
+    # Usamos el metodo de Criba Erastóstenes.
+    # Creamos una lista de bools (True) de longitud n.d
+    # Marcamos como no primos los múltiplos de cada número primo que encontramos.
+    # Al final, los números que no fueron marcados son primos.
     if n <= 1:
         return False
-    if n == 2:
+    if n == 2 or n == 3:
         return True
-    if n % 2 == 0:
-        return False
-    for i in range(3, int(n**0.5)+1, 2):
-        if n % i == 0:
-            return False
-    return True
-
+    lista = [True] * (n + 1) # Cada indice i representa el indice i, n+1 para incluir el indice n
+    lista[0] = lista[1] = False
+    for i in range(2, int(n**0.5) + 1):
+        if lista[i] == True:
+            for j in range(i**2, n+1, i): # Recorremos la lista desde i^2 hasta n+1 en pasos de i
+                lista[j] = False
+    return lista[n]
+    
 
 def lista_primos(a,b)-> List[int]:
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
@@ -63,10 +69,27 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    primos = [] # Vemos despues como hacerlo mas eficiente
-    for i in range(a, b):
+    """ Devuelve todos los primos en [a,b) usando criba de Eratóstenes segmentada """
+    
+    primos = []
+    if b <= 2:
+        return []
+    if a <= 2 < b: 
+        primos.append(2)
+    if a <= 3 < b:
+        primos.append(3)
+    
+    i = max(5, a)
+    resto = i % 6
+    if resto != 1 and resto != 5:
+        i += (5 - resto)
+
+    w = 2
+    while i < b:
         if es_primo(i):
             primos.append(i)
+        i += w
+        w = 6 - w
     return primos
 
 
@@ -246,18 +269,16 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return (half * half) % p
     else:
         return (base * potencia_mod_p(base, exp-1, p)) % p
-    base = base % p
-    if es_primo(p):
-        if base % p != 0:
-            exp = exp % (p-1)
-    else: 
-        g = mcd(base, p)
-        if g != 1:
-            base, p = base//g, p//g
-            return potencia_mod_p(base, exp, p)
-        exp = exp % euler(p)
-    return (base ** exp) % p
 
+    """Calcula (a**d) % n de forma eficiente usando exponenciación binaria."""
+    result = 1
+    a = a % n
+    while d > 0:
+        if d % 2 == 1:
+            result = (result * a) % n
+        a = (a * a) % n
+        d //= 2
+    return result
     
 def inversa_mod_p(n:int,p:int)->int:
     """ Calcula la inversa de un número n módulo p.
