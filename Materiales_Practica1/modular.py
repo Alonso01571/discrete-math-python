@@ -270,15 +270,15 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
     else:
         return (base * potencia_mod_p(base, exp-1, p)) % p
 
-    """Calcula (a**d) % n de forma eficiente usando exponenciación binaria."""
-    result = 1
-    a = a % n
-    while d > 0:
-        if d % 2 == 1:
-            result = (result * a) % n
-        a = (a * a) % n
-        d //= 2
-    return result
+    # """Calcula (a**d) % n de forma eficiente usando exponenciación binaria."""
+    # result = 1
+    # a = a % n
+    # while d > 0:
+    #     if d % 2 == 1:
+    #         result = (result * a) % n
+    #     a = (a * a) % n
+    #     d //= 2
+    # return result
     
 def inversa_mod_p(n:int,p:int)->int:
     """ Calcula la inversa de un número n módulo p.
