@@ -108,28 +108,33 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             fout.write("No")
 
     def procesar_coprimos(matches):
-        a,b = matches[0]
-        if coprimos(int(a), int(b)):
+        a = int(matches[0][0])
+        b = int(matches[0][1])
+        if coprimos(a, b):
             fout.write("Si")
         else:
             fout.write("No")
 
     def procesar_primos(matches):
-        a,b = matches[0]
-        lista = lista_primos(int(a), int(b))
+        a = int(matches[0][0])
+        b = int(matches[0][1])
+        lista = lista_primos(a, b)
         if lista:
             fout.write(", ".join(str(n) for n in lista))
         else:
             fout.write("NE")
 
     def procesar_mcd(matches):
-        a,b = matches[0]
+        a = int(matches[0][0])
+        b = int(matches[0][1])
 
-        fout.write(str(mcd(int(a), int(b))))
+        fout.write(str(mcd(a, b)))
+
 
     def procesar_bezout(matches):
-        a,b = matches[0]
-        gcd, x, y = bezout(int(a), int(b))
+        a = int(matches[0][0])
+        b = int(matches[0][1])
+        gcd, x, y = bezout(a, b)
         fout.write(f"{gcd}, {x}, {y}")
         
     def procesar_mcd_n(matches):
@@ -139,6 +144,12 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             numeros.append(int(n))
         fout.write(str(mcd_n(numeros)))
 
+    # def procesar_mcd_n(matches):
+    #     numeros_str = re.findall(r'-?\d+', matches[0])
+    #     numeros = [int(n) for n in numeros_str]
+    #     fout.write(str(mcd_n(numeros)))
+
+
 
     def procesar_factorizar(matches):
         a = int(matches[0])
@@ -147,15 +158,18 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
 
     def procesar_pow(matches):
         try:
-            a, b, c = matches[0]
-            fout.write(str(potencia_mod_p(int(a), int(b), int(c))))
+            a = int(matches[0][0])
+            b = int(matches[0][1])
+            c = int(matches[0][2])
+            fout.write(str(potencia_mod_p(a, b, c)))
         except:
             fout.write("NE")
 
     def procesar_inv(matches):
         try:
-            a,b = matches[0]
-            fout.write(str(inversa_mod_p(int(a), int(b))))
+            a = int(matches[0][0])
+            b = int(matches[0][1])
+            fout.write(str(inversa_mod_p(a, b)))
         except:
             fout.write("NE")
 
@@ -164,8 +178,9 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         fout.write(str(euler(a)))
 
     def procesar_legendre(matches):
-        a,b = matches[0]
-        fout.write(str(legendre(int(a), int(b))))
+        a = int(matches[0][0])
+        b = int(matches[0][1])
+        fout.write(str(legendre(a, b)))
 
     def procesar_sistemas(matches):
         inside = matches[0]
@@ -206,14 +221,28 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     # ------------------------
     # Procesamiento línea por línea
     # ------------------------
+    # for linea in fin:
+    #     linea = linea.rstrip()
+    #     for clave, patron in patrones.items():
+    #         if clave in linea:  # FILTRADO rápido
+    #             matches = patron.findall(linea)
+    #             if matches:
+    #                 funciones[clave](matches)
+    #             break  # una vez procesada la línea, pasar a la siguiente
+    #     fout.write("\n")
+
     for linea in fin:
         linea = linea.rstrip()
+        procesado = False
         for clave, patron in patrones.items():
-            if clave in linea:  # FILTRADO rápido
+            if clave in linea:
                 matches = patron.findall(linea)
                 if matches:
                     funciones[clave](matches)
-                break  # una vez procesada la línea, pasar a la siguiente
+                    procesado = True
+                break
+        if not procesado:
+            fout.write("Comando no reconocido")
         fout.write("\n")
 
 if __name__ == "__main__":
