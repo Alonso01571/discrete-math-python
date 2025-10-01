@@ -246,6 +246,17 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return (half * half) % p
     else:
         return (base * potencia_mod_p(base, exp-1, p)) % p
+    base = base % p
+    if es_primo(p):
+        if base % p != 0:
+            exp = exp % (p-1)
+    else: 
+        g = mcd(base, p)
+        if g != 1:
+            base, p = base//g, p//g
+            return potencia_mod_p(base, exp, p)
+        exp = exp % euler(p)
+    return (base ** exp) % p
 
     
 def inversa_mod_p(n:int,p:int)->int:
@@ -347,7 +358,6 @@ def legendre(n:int,p:int)->int:
     return -1
 
 
-
 def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int])->Tuple[int,int]:
     """ Dadas tres listas de números enteros [a_1,...,a_n], [b_1,...,b_n] y [p_1,...,p_n], resuelve el sistema de congruencias
     
@@ -442,6 +452,3 @@ def ecuacion_cuadratica(a:int,b:int,c:int,p:int)->Tuple[int,int]:
     """
     #Opcional
     pass
-
-
-
