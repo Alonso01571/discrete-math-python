@@ -87,8 +87,8 @@ if __name__ == "__main__":
     # out_files=["primosTest_out.txt","factorTest_out.txt","mcdTest_out.txt"]
     #in_files=["ejemplosComandos.txt"]
     #out_files=["ejemplosSalida.txt"]
-    in_files=["primosTest.txt"]
-    out_files=["primosTest_obtained.txt"]
+    in_files=["factorTest.txt"]
+    out_files=["factorTest_obtained.txt"]
     
     #Lista de tiempos obtenidos
     runtime=[]
