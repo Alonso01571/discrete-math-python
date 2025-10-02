@@ -43,7 +43,7 @@ def es_primo(n:int)->bool:
         return True
     if n % 2 == 0 or n % 3 == 0:
         return False
-    lista = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+    lista = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37] # Cambios
     for num in lista:
         if n == num:
             return True
