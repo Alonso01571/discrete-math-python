@@ -80,19 +80,21 @@ if __name__ == "__main__":
     #Inicar el listado de ficheros de entrada y de salida para procesar
     #Comentar, añadir o eliminar ficheros según sea necesario.
     in_files=["primosTest.txt","factorTest.txt","mcdTest.txt","potenciaTest.txt",
-               "invTest.txt","eulerTest.txt","sistemaTest.txt"]#,"cuadraticaTest.txt"]
+               "invTest.txt","eulerTest.txt","sistemaTest.txt"]
     out_files=["primosTest_obtained.txt","factorTest_obtained.txt","mcdTest_obtained.txt","potenciaTest_obtained.txt",
-               "invTest_obtained.txt","eulerTest_obtained.txt","sistemaTest_obtained.txt"]#,"cuadraticaTest_obtained.txt"]
+               "invTest_obtained.txt","eulerTest_obtained.txt","sistemaTest_obtained.txt"]
     # in_files=["primosTest.txt","factorTest.txt","mcdTest.txt"]
     # out_files=["primosTest_out.txt","factorTest_out.txt","mcdTest_out.txt"]
     #in_files=["ejemplosComandos.txt"]
     #out_files=["ejemplosSalida.txt"]
-    # in_files=["factorTest.txt"]
-    # out_files=["factorTest_obtained.txt"]
+    # in_files=["sistemaTest.txt"]
+    # out_files=["sistemaTest_obtained.txt"]
     
     #Lista de tiempos obtenidos
     runtime=[]
     for i in range(0,len(in_files)):
+        
+
         #Comentar una línea o la otra para alternar benchmarking/profiling
         try:
             runtime.append(measureTime(in_files[i],out_files[i]))
