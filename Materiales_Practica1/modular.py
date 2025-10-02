@@ -48,7 +48,7 @@ def es_primo(n:int)->bool:
     while i * i <= n:
         if n % i == 0:
             return False
-        i += 6
+        i += w
         w = 6 - w
     return True
     
@@ -68,12 +68,30 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    """ Devuelve todos los primos en [a,b) usando criba de Eratóstenes segmentada """    
-    primos = [] # Vemos despues como hacerlo mas eficiente
-    for i in range(a, b):
-        if es_primo(i):
-            primos.append(i)
-    return primos
+    # Devuelve todos los primos en [a,b) usando criba de Eratóstenes   
+    if b <= 2 or a >= b:
+        return []
+    
+    # Asegurar que empezamos desde al menos 2
+    a = max(2, a)
+    
+    # Crear lista para [0, b)
+    es_primo = [True] * b
+    es_primo[0] = es_primo[1] = False
+    
+    # Aplicar criba
+    for i in range(2, int(b**0.5) + 1):
+        if es_primo[i]:
+            for j in range(i*i, b, i):
+                es_primo[j] = False
+    
+    # Devolver primos en el rango [a, b)
+    resultado = []
+    for i in range(max(2, a), b):
+        if es_primo[i]:
+            resultado.append(i)
+    
+    return resultado
 
 
 def factorizar(n:int)->Dict[int,int]:
@@ -94,21 +112,23 @@ def factorizar(n:int)->Dict[int,int]:
     """
     if n == 0:
         return {}
-    n = abs(n)
-    factorizacion = {}
-    primos = lista_primos(2, int(n**0.5)+1)
-    for i in primos:
-        if n%i == 0:
-            exponente = 0
-            while n%i == 0:
-                n //= i
-                exponente += 1
-            factorizacion[i] = exponente
-        if n == 1:
-            return factorizacion
-    if n > 1:
-        factorizacion[n] = 1
-    return factorizacion
+    
+    factores = {}
+    temp = abs(n)
+    
+    # Probar factores desde 2 hasta √n
+    p = 2
+    while p * p <= temp:
+        while temp % p == 0:
+            factores[p] = factores.get(p, 0) + 1
+            temp //= p
+        p += 1 if p == 2 else 2
+    
+    # Último factor primo
+    if temp > 1:
+        factores[temp] = factores.get(temp, 0) + 1
+    
+    return factores
 
 
 def mcd(a:int,b:int)->int:    
@@ -125,9 +145,6 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
-    # if b > a:  #probar
-    #     a, b = b, a
-
     while b: # cuando b == 0 sale del bucle
         a, b = b, a % b #Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
     return abs(a)
@@ -247,6 +264,9 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return 1
     if exp == 1:
         return base % p
+    if exp < 0:
+        base = inversa_mod_p(base, p)
+        exp = -exp
     if exp % 2 == 0:
         half = potencia_mod_p(base, exp//2, p)
         return (half * half) % p
@@ -345,7 +365,7 @@ def legendre(n:int,p:int)->int:
         if n % 2 == 0:
             return 0
         return 1
-    # para p primo par usamos criterio de Euler
+    # para p primo impar usamos criterio de Euler
     exp = (p-1)//2 # siemre funciona porque p es primo impar
     congruencia = potencia_mod_p(n, exp, p)
     if congruencia == 1:

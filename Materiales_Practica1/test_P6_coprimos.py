@@ -13,7 +13,7 @@ def test_coprimos_basico(a: int, b:int, salida_esperada: bool) -> None:
 
 @pytest.mark.parametrize("a,b,salida_esperada",[    
     (14,20,"No"),
-    (14,15,"Sí"),
+    (14,15,"Si"),
     #COMPLETAR
 ])
 def test_coprimos_imatlab(a:int, b: int, salida_esperada: str) -> None:

@@ -48,7 +48,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         "coprimos(": re.compile(r'coprimos\((-?\d+),\s*(-?\d+)\)'),
         "mcd(": re.compile(r'mcd\((-?\d+),\s*(-?\d+)\)'),
         "factorizar(": re.compile(r'factorizar\((-?\d+)\)'),
-        "mcd_n(": re.compile(r'mcd_n\((\[\s*(-?\d+\s*;\s*)*-?\d+\s*\])\)'),  #alomejor hay que quitar el capturing group de fuera
+        "mcd_n(": re.compile(r'mcd_n\(([^)]*)\)'),  #alomejor hay que quitar el capturing group de fuera
         "pow(": re.compile(r'pow\((-?\d+),\s*(-?\d+),\s*(-?\d+)\)'),
         "inv(": re.compile(r'inv\((-?\d+),\s*(-?\d+)\)'),
         "euler(": re.compile(r'euler\((-?\d+)\)'),
@@ -90,7 +90,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_mcd(matches):
         a = int(matches[0][0])
         b = int(matches[0][1])
-
+        
         fout.write(str(mcd(a, b)))
 
 
@@ -101,17 +101,19 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         fout.write(f"{gcd}, {x}, {y}")
         
     def procesar_mcd_n(matches):
-        numeros_str = re.findall(r'-?\d+', matches[0])  # extrae todos los enteros
-        numeros = []    
-        for n in numeros_str:
-            numeros.append(int(n))
+        contenido = matches[0]  # Ejemplo: "4,10,14"
+        numeros_str = re.findall(r'-?\d+', contenido)
+        numeros = [int(n) for n in numeros_str]
         fout.write(str(mcd_n(numeros)))
-
 
     def procesar_factorizar(matches):
         a = int(matches[0])
         fact = factorizar(a)
-        fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()]))
+        if fact == {}:
+            fout.write("0")
+        else:
+            fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()]))
+
 
     def procesar_pow(matches):
         try:
@@ -135,9 +137,12 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         fout.write(str(euler(a)))
 
     def procesar_legendre(matches):
-        a = int(matches[0][0])
-        b = int(matches[0][1])
-        fout.write(str(legendre(a, b)))
+        try:
+            a = int(matches[0][0])
+            b = int(matches[0][1])
+            fout.write(str(legendre(a, b)))
+        except:
+            fout.write("NE")
 
     def procesar_sistemas(matches):
         inside = matches[0]

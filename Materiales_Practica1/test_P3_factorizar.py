@@ -18,7 +18,7 @@ def test_factorizar_basico(n: int, salida_esperada: Dict[int,int]) -> None:
     #(1,COMPLETAR),
     (2,"2: 1"),
     (12,"2: 2, 3: 1"),
-    (0,"0"),
+    (0, "0"),
     #COMPLETAR
 ])
 def test_factorizar_imatlab(n: int, salida_esperada: str) -> None:
