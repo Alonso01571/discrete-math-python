@@ -43,7 +43,13 @@ def es_primo(n:int)->bool:
         return True
     if n % 2 == 0 or n % 3 == 0:
         return False
-    i = 5
+    lista = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37] # Cambios
+    for num in lista:
+        if n == num:
+            return True
+        if n % num == 0:
+            return False
+    i = 41
     w = 2
     while i * i <= n:
         if n % i == 0:
@@ -51,6 +57,7 @@ def es_primo(n:int)->bool:
         i += w
         w = 6 - w
     return True
+    
     
 
 def lista_primos(a,b)-> List[int]:
