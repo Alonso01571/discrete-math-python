@@ -76,19 +76,19 @@ def lista_primos(a,b)-> List[int]:
     a = max(2, a)
     
     # Crear lista para [0, b)
-    es_primo = [True] * b
-    es_primo[0] = es_primo[1] = False
+    lista = [True] * b
+    lista[0] = lista[1] = False
     
     # Aplicar criba
     for i in range(2, int(b**0.5) + 1):
-        if es_primo[i]:
+        if lista[i]:
             for j in range(i*i, b, i):
-                es_primo[j] = False
+                lista[j] = False
     
     # Devolver primos en el rango [a, b)
     resultado = []
     for i in range(max(2, a), b):
-        if es_primo[i]:
+        if lista[i]:
             resultado.append(i)
     
     return resultado
