@@ -48,7 +48,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         "coprimos(": re.compile(r'coprimos\((-?\d+),\s*(-?\d+)\)'),
         "mcd(": re.compile(r'mcd\((-?\d+),\s*(-?\d+)\)'),
         "factorizar(": re.compile(r'factorizar\((-?\d+)\)'),
-        "mcd_n(": re.compile(r'mcd_n\(([^)]*)\)'),  #alomejor hay que quitar el capturing group de fuera
+        "mcd_n(": re.compile(r'mcd_n\(([^)]*)\)'),
         "pow(": re.compile(r'pow\((-?\d+),\s*(-?\d+),\s*(-?\d+)\)'),
         "inv(": re.compile(r'inv\((-?\d+),\s*(-?\d+)\)'),
         "euler(": re.compile(r'euler\((-?\d+)\)'),
