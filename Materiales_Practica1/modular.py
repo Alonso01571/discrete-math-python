@@ -313,7 +313,7 @@ def inversa_mod_p(n:int,p:int)->int:
     n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla
     modulo = p
     if coprimos(n, p) != 1: # Si no son coprimos, no son invertibles
-        raise ZeroDivisionError(f"{n} no tiene inversa módulo {p}")
+        raise ZeroDivisionError
     
     if n == 1: # Caso trivial
         return 1
@@ -343,7 +343,7 @@ def euler(n:int)->int:
     Examples:
         euler(7)=6
         euler(15)=8
-    """
+    """ 
     if n == 1: # Caso trivial
         return 1 
     # Factorizamos en primos
