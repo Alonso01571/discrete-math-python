@@ -37,28 +37,31 @@ def es_primo(n:int)->bool:
         es_primo(5)=True
         es_primo(4)=False
     """
-    if n <= 1:
+    if n <= 1: # 0 y 1 no son primos
         return False
-    if n <= 3:
+    if n <= 3: # 2 y 3 si
         return True
-    if n % 2 == 0 or n % 3 == 0:
+    if n % 2 == 0 or n % 3 == 0: # Si es divisible entre 2 o 3 no es primo
         return False
-    lista = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37] # Cambios
+    
+    # Lista de primos pequeños para acelerar
+    lista = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37] 
     for num in lista:
-        if n == num:
+        if n == num: # Si es alguno de ellos es primo
             return True
         if n % num == 0:
-            return False
+            return False # Si es divisible entre alguno de ellos no es primo
+        
+    # Usamos el hecho de que todo primo tiene la forma de 6k +- 1
     i = 41
     w = 2
-    while i * i <= n:
+    while i * i <= n: # Llegamos hasta sqrt(n), pero usamos esto porque es menos costoso
         if n % i == 0:
             return False
         i += w
         w = 6 - w
     return True
-    
-    
+      
 
 def lista_primos(a,b)-> List[int]:
     """ Recibe dos enteros a y b y devuelva la lista de números primos en el intervalo [a, b)
@@ -75,26 +78,26 @@ def lista_primos(a,b)-> List[int]:
     Examples:
         lista_primos(1,11)=[2,3,5,7]
     """
-    # Devuelve todos los primos en [a,b) usando criba de Eratóstenes   
+    # Aseguramos empezar desde al menos 2, primer primo
+    a = max(2, a)
+
+    # Si b es 2 0 menor devolvemos [] porque <=1 no es primo y si a es mayor que b tambien porque el intervalo no es valido   
     if b <= 2 or a >= b:
         return []
     
-    # Asegurar que empezamos desde al menos 2
-    a = max(2, a)
-    
-    # Crear lista para [0, b)
+    # creamos la lista desde 0 a b sin incluir b, cada indice es el nmero respectivo
     lista = [True] * b
-    lista[0] = lista[1] = False
+    lista[0] = lista[1] = False # 0 y 1 ya sabemos que no son primos
     
-    # Aplicar criba
-    for i in range(2, int(b**0.5) + 1):
+    # Aplicamos criba
+    for i in range(2, int(b**0.5) + 1): # Recorremos numeros hasta sqrt(b)
         if lista[i]:
-            for j in range(i*i, b, i):
+            for j in range(i*i, b, i): # Si es primo, cambiamos todos los multiplos de ese primo de la lista a Falso
                 lista[j] = False
     
-    # Devolver primos en el rango [a, b)
+    # Dvolovemos los primos desde a hasta b sin incluir b
     resultado = []
-    for i in range(max(2, a), b):
+    for i in range(a, b):
         if lista[i]:
             resultado.append(i)
     
@@ -115,23 +118,26 @@ def factorizar(n:int)->Dict[int,int]:
 
     Examples:
         factorizar(12)={2: 2, 3: 1}
-        factorizar(0)={}
+        factorizar(0)={
     """
     if n == 0:
         return {}
     
     factores = {}
-    temp = abs(n)
+    temp = abs(n) # Trabajamos con positivos, y con una copia para no alterar el original
     
-    # Probar factores desde 2 hasta √n
+    # Probamos factores desde 2 a sqrt(n)
     p = 2
     while p * p <= temp:
-        while temp % p == 0:
-            factores[p] = factores.get(p, 0) + 1
+        while temp % p == 0: # Mientras p divida a n sin resto, añadimos 1 al valor de la clave
+            factores[p] = factores.get(p, 0) + 1 # Si no existe esa clave la crea y pone el valor como 0 y despues suma 1
             temp //= p
-        p += 1 if p == 2 else 2
-    
-    # Último factor primo
+        if p == 2:
+            p = 3 # Despues de 2, vamos al siguiente primo que es 3
+        else:
+            p += 2 # Despues de 3 vamos solo a impares
+            
+    # Ultimo factor primo
     if temp > 1:
         factores[temp] = factores.get(temp, 0) + 1
     
@@ -152,8 +158,8 @@ def mcd(a:int,b:int)->int:
     Examples:
         mcd(10,15)=5
     """
-    while b: # cuando b == 0 sale del bucle
-        a, b = b, a % b #Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
+    while b: # Cuando b == 0 sale del bucle
+        a, b = b, a % b # Algoritmo de Euclides pero voy intercambiado a y b de sitio para la comparacion 
     return abs(a)
 
 
@@ -175,11 +181,14 @@ def bezout(n:int, m:int) -> Tuple[int,int,int]:
     Examples:
         bezout(6,10)=(2,2,-1)
     """
+    # Creamos la base de los dos numeros
     x0, y0, x1, y1 = 1, 0, 0, 1
+    # Algoritmo extendido de Euclides
     while m:
-        numero_de_divisiones = n // m
-        n, m = m, n % m
-        x0, x1 = x1, x0-numero_de_divisiones*x1
+        numero_de_divisiones = n // m # Cociente de la dvision
+        n, m = m, n % m # Actualizamos el resto
+        # Actualizamos CL a partir de la base
+        x0, x1 = x1, x0-numero_de_divisiones*x1 
         y0, y1 = y1, y0-numero_de_divisiones*y1
     return n, x0, y0
 
@@ -197,6 +206,7 @@ def mcd_n(numlist:List[int])->int:
     Examples:
         mcd([4,10,14])=2
     """
+    # Empezamos calculando los dos primeros, nos quedamos con la respuesta y calculamos con el siguiente y asi sucesivamente
     a = numlist[0]
     for b in numlist[1:]:
         while b:
@@ -263,21 +273,22 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
     Examples:
         potencia_mod_p(2,3,7)=1
     """
-    if p == 0 or (base == 0 and exp == 0):
+    if p == 0 or (base == 0 and exp == 0): # Si midulo 0 o es 0^0 (no se puede calcular) devuelve un error
         raise ZeroDivisionError
-    if p == 1:
+    if p == 1: # Todo numero es 0 mod 1
         return 0
-    if exp == 0:
+    if exp == 0: # a^0 = 1, entonces como el mod no es 1, el resultado es siempre 1 mod p
         return 1
-    if exp == 1:
+    if exp == 1: # Calculamos el resto de la base con mod p
         return base % p
-    if exp < 0:
+    if exp < 0: # Si el expnente es negativo, llamamos a la inversa y actualizamos el exponente [2^(-3) = (2^(-1))^3]
         base = inversa_mod_p(base, p)
         exp = -exp
-    if exp % 2 == 0:
+    # Usamos recursividad
+    if exp % 2 == 0: # Si el exponente es par
         half = potencia_mod_p(base, exp//2, p)
         return (half * half) % p
-    else:
+    else: # Si es impar
         return (base * potencia_mod_p(base, exp-1, p)) % p
     
     
@@ -299,15 +310,15 @@ def inversa_mod_p(n:int,p:int)->int:
     """
     if p == 0:
         raise ZeroDivisionError
-    n = n % p #hago los numeros mas pequeños para tener una operacion mas sencilla
+    n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla
     modulo = p
-    if coprimos(n, p) != 1: # si no son coprimos
+    if coprimos(n, p) != 1: # Si no son coprimos, no son invertibles
         raise ZeroDivisionError(f"{n} no tiene inversa módulo {p}")
     
     if n == 1: # Caso trivial
         return 1
 
-    # Algoritmo extendido de Euclides
+    # Algoritmo extendido de Euclides, lo mismo que con Bezout pero solo no importa la primera CL
     x0, x1 = 1, 0
     while p:
         numero_de_divisiones = n // p
@@ -333,12 +344,16 @@ def euler(n:int)->int:
         euler(7)=6
         euler(15)=8
     """
-    if n == 1: 
+    if n == 1: # Caso trivial
         return 1 
+    # Factorizamos en primos
     factores_primos = factorizar(n) 
+    # Para cada factor primo
+    # Usamos las probiedades de si phi(ab) = phi(a)phi(b) si son comprimo, que lo son porque son los dos primos
     resultado = 1 
-    for p, i in factores_primos.items(): 
-        resultado *= (p-1)*p**(i-1) 
+    for p, i in factores_primos.items():
+        resultado *= (p-1)*p**(i-1)  # Usamos la probiedad, si p es primo, phi(p^k) = (p-1)p^(k-1)
+    
     return resultado
 
 
@@ -368,11 +383,12 @@ def legendre(n:int,p:int)->int:
     x = n % p
     if x == 0:
         return 0
-    if p == 2: # caso especial de p primo par, no usamos criterio de Euler
+    # caso especial de p primo par, no usamos criterio de Euler
+    if p == 2:
         if n % 2 == 0:
             return 0
         return 1
-    # para p primo impar usamos criterio de Euler
+    # Para p primo impar usamos criterio de Euler
     exp = (p-1)//2 # siemre funciona porque p es primo impar
     congruencia = potencia_mod_p(n, exp, p)
     if congruencia == 1:
@@ -405,25 +421,30 @@ def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int
         resolverSistema([2;4;6])=(2,3)
         resolverSistema([1;1;3],[4;7;11])=(10,33)        
     """
+    # Pongo aix = bi (pi) de la forma x = ni (pi), donde ni = (ai^(-1))bi
     congruencias = []
     for i in range(len(alist)):
         a, b, p = alist[i], blist[i], plist[i]
         g = mcd(a,p)
+        # Comprobamos si es posible resolver el sistema para cada congruencia
         if b % g != 0:
             raise IncompatibleEquationError
+        # Si es posible, simplificamos
         a, b, p = a//g, b//g, p//g
         inversa = inversa_mod_p(a, p)
-        n = (inversa * b) % p
+        n = (inversa * b) % p # ni % p
         congruencias.append((n, p))
 
+    # Calculamos el modulo M = p1*...*pn
     m = 1
     for _, t in congruencias:
         m *= t
     
+    # Como sabemos que los modulos son coprimos usamos la formula, x = a1N1x1 + ... + anNnxn (M)
     resultado = 0
     for s, t in congruencias:
         N = m // t
-        x = inversa_mod_p(N, t)
+        x = inversa_mod_p(N, t) # xi = inv(Ni, pi)
         coeficiente = s * (N) * x
         resultado += coeficiente
     

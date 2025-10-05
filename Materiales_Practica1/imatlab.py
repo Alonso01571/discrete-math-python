@@ -46,13 +46,12 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         "primo(": re.compile(r'primo\((-?\d+)\)'),
         "primos(": re.compile(r'primos\((-?\d+),\s*(-?\d+)\)'),
         "coprimos(": re.compile(r'coprimos\((-?\d+),\s*(-?\d+)\)'),
-        "mcd(": re.compile(r'mcd\((-?\d+),\s*(-?\d+)\)'),
+        "mcd(": re.compile(r'mcd\((-?\d+(?:,\s*-?\d+)*)\)'),
         "factorizar(": re.compile(r'factorizar\((-?\d+)\)'),
-        "mcd_n(": re.compile(r'mcd_n\(([^)]*)\)'),
         "pow(": re.compile(r'pow\((-?\d+),\s*(-?\d+),\s*(-?\d+)\)'),
         "inv(": re.compile(r'inv\((-?\d+),\s*(-?\d+)\)'),
         "euler(": re.compile(r'euler\((-?\d+)\)'),
-        "legendre(": re.compile(r'[Ll]egendre\((-?\d+),\s*(-?\d+)\)'),
+        "legendre(": re.compile(r'legendre\((-?\d+),\s*(-?\d+)\)'),
         "resolverSistema(":re.compile(r'resolverSistema\(\s*((?:\[\s*-?\d+\s*(?:;\s*-?\d+\s*)*\]\s*,?\s*)+)\)'),
         "raiz(": re.compile(r'raiz\((-?\d+),\s*(-?\d+)\)'),
         "ecCuadratica(": re.compile(r'ecCuadratica\((-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\)'),
@@ -88,10 +87,20 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             fout.write("NE")
 
     def procesar_mcd(matches):
-        a = int(matches[0][0])
-        b = int(matches[0][1])
-        
-        fout.write(str(mcd(a, b)))
+        contenido = matches[0]
+        numeros_str = re.findall(r'-?\d+', contenido)
+        numeros = []
+        for n in numeros_str:
+            numeros.append(int(n))  # convertir a entero uno por uno
+
+        if len(numeros) == 1:
+            fout.write(f"{numeros[0]}")
+        elif len(numeros) == 2:
+            a = numeros[0]
+            b = numeros[1]
+            fout.write(str(mcd(a, b)))
+        else:
+            fout.write(str(mcd_n(numeros)))
 
 
     def procesar_bezout(matches):
@@ -100,11 +109,6 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         gcd, x, y = bezout(a, b)
         fout.write(f"{gcd}, {x}, {y}")
         
-    def procesar_mcd_n(matches):
-        contenido = matches[0]  # Ejemplo: "4,10,14"
-        numeros_str = re.findall(r'-?\d+', contenido)
-        numeros = [int(n) for n in numeros_str]
-        fout.write(str(mcd_n(numeros)))
 
     def procesar_factorizar(matches):
         a = int(matches[0])
@@ -169,7 +173,6 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         "primos(": procesar_primos,
         "mcd(": procesar_mcd,
         "factorizar(": procesar_factorizar,
-        "mcd_n(":procesar_mcd_n,# Implementar si se necesita
         "pow(": procesar_pow,
         "inv(": procesar_inv,
         "euler(": procesar_euler,
@@ -190,7 +193,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
                     procesado = True
                 break
         if not procesado:
-            fout.write("Comando no reconocido")
+            fout.write("NOP")
         fout.write("\n")
 
 if __name__ == "__main__":
