@@ -42,6 +42,8 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             el usuario lanza desde la entrada estándar.
     """
 
+
+    # diccionario con los patrones de expresiones regulares para filtrar las cadenas 
     patrones = {
         "primo(": re.compile(r'primo\((-?\d+)\)'),
         "primos(": re.compile(r'primos\((-?\d+),\s*(-?\d+)\)'),
@@ -63,9 +65,10 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     # ------------------------
     # Funciones de procesamiento
     # ------------------------
+
     def procesar_primo(matches):
         numero = int(matches[0])
-        if es_primo(numero):
+        if es_primo(numero): # Reviso si es primo y escribo si o no
             fout.write("Si")
         else:
             fout.write("No")
@@ -73,7 +76,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_coprimos(matches):
         a = int(matches[0][0])
         b = int(matches[0][1])
-        if coprimos(a, b):
+        if coprimos(a, b): #Reviso si son comrpimos y escribo si o no
             fout.write("Si")
         else:
             fout.write("No")
@@ -81,7 +84,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_primos(matches):
         a = int(matches[0][0])
         b = int(matches[0][1])
-        lista = lista_primos(a, b)
+        lista = lista_primos(a, b) #obtengo la lista de primios entre a y b, si no hay escribo NE (No Existe)
         if lista:
             fout.write(", ".join(str(n) for n in lista))
         else:
@@ -97,7 +100,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_bezout(matches):
         a = int(matches[0][0])
         b = int(matches[0][1])
-        gcd, x, y = bezout(a, b)
+        gcd, x, y = bezout(a, b) #devuelvo un resultado entero de ax + by y el MCD
         fout.write(f"{gcd}, {x}, {y}")
         
     def procesar_mcd_n(matches):
@@ -109,10 +112,10 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_factorizar(matches):
         a = int(matches[0])
         fact = factorizar(a)
-        if fact == {}:
-            fout.write("0")
+        if fact == {}:#Si no se puede fatorizar
+            fout.write("0") #  escribo esto para que coincida con el test
         else:
-            fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()]))
+            fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()])) #devuelvo el primo y las veces que esta contenido
 
 
     def procesar_pow(matches):
@@ -122,26 +125,26 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
             c = int(matches[0][2])
             fout.write(str(potencia_mod_p(a, b, c)))
         except:
-            fout.write("NE")
+            fout.write("NE") #Si hay un error escribo NE
 
     def procesar_inv(matches):
         try:
             a = int(matches[0][0])
             b = int(matches[0][1])
             fout.write(str(inversa_mod_p(a, b)))
-        except:
+        except: #Si hay un error escribo NE
             fout.write("NE")
 
     def procesar_euler(matches):
         a = int(matches[0])
-        fout.write(str(euler(a)))
+        fout.write(str(euler(a))) # escribo el resultado de phi de Euler para el numero
 
     def procesar_legendre(matches):
         try:
             a = int(matches[0][0])
             b = int(matches[0][1])
-            fout.write(str(legendre(a, b)))
-        except:
+            fout.write(str(legendre(a, b))) # Escrubi el símbolo de Legendre
+        except: # SI hay un error escribo NE
             fout.write("NE")
 
     def procesar_sistemas(matches):
@@ -155,14 +158,14 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
                 blist.append(int(b_str))
                 plist.append(int(p_str))
             r, m = resolver_sistema_congruencias(alist, blist, plist)
-            fout.write(f"{r} (mod {m})")
+            fout.write(f"{r} (mod {m})") #Escribo la solucion del sistema
         except:
-            fout.write("NE")
+            fout.write("NE") # Si hay error escribo NE
 
 
 
 
-
+    #Diccionario que asocia cada comando con su función de procesamiento
     funciones = {
         "primo(": procesar_primo,
         "coprimos(": procesar_coprimos,
@@ -179,28 +182,29 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     }
 
 
-    for linea in fin:
-        linea = linea.rstrip()
+    for linea in fin:#recorro todas las lineas de la entrada
+        linea = linea.rstrip() #importante quitar el salto de linea
         procesado = False
-        for clave, patron in patrones.items():
-            if clave in linea and linea[:len(clave)]== clave:
-                matches = patron.findall(linea)
+        for clave, patron in patrones.items(): 
+            if clave in linea and linea[:len(clave)]== clave:#filtro incial para evitar el uso de todas las expresiones regulares
+                matches = patron.findall(linea) #aplico regex
                 if matches:
                     funciones[clave](matches)
                     procesado = True
                 break
+        #Aviso en caso de que no se encuentre el comando
         if not procesado:
             fout.write("Comando no reconocido")
         fout.write("\n")
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
+    if len(sys.argv) == 1:#si no hay argumentos -> modo interactivo
         print("Bienvenido al modo Interactivo, escriba el comando deseado o deje una linea vacia para salir")
         while True:
             comando = input("--> ").strip()
             if comando == "":
                 break
             run_commands([comando],sys.stdout)
-    elif len(sys.argv) == 3:
+    elif len(sys.argv) == 3: #tcojo los argumentos para ponerlos de entrada y salida
         with open(sys.argv[1], "r") as fin, open(sys.argv[2], "w") as fout:
             run_commands(fin, fout)
