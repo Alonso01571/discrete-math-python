@@ -15,6 +15,8 @@ Librería para la realización de cifrado y descifrado usando el algoritmo RSA.
 import Materiales_Practica1.modular as modular
 from typing import Tuple,List
 
+import random # para elegir e 
+
 
 def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     """Toma dos primos entre min_primo (incluido) y max_primo (excluido) y devuelve
@@ -39,6 +41,17 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
         raise ValueError
     p, q = lista[0], lista[1]
     n = p*q
+
+    phi = (p-1)*(q-1)
+
+    posibles_e = []
+    for p_e in range(3,phi):
+        if modular.coprimos(p_e, phi) == True:
+            posibles_e.append(p_e)
+    e = random.choice(posibles_e)
+
+    d = modular.inversa_mod_p(e,phi)
+    return (n,e,d)
 
 def aplicar_padding(m:int,digitos_padding:int)->int:
     """Dado un mensaje y un número de dígitos de padding, añade
