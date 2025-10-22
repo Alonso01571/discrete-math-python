@@ -12,7 +12,7 @@ Integrantes:
 Descripción:
 Librería para la realización de cifrado y descifrado usando el algoritmo RSA.
 """
-import modular
+import Materiales_Practica1.modular as modular
 from typing import Tuple,List
 
 
