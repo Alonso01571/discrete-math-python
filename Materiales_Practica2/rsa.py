@@ -34,7 +34,11 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     Raises:
         ValueError: Si no es posible encontrar una pareja de primos distintos p1,p2 entre min_primo y max_primo
     """
-    pass
+    lista = modular.lista_primos(min_primo, max_primo)
+    if len(lista) < 2:
+        raise ValueError
+    p, q = lista[0], lista[1]
+    n = p*q
 
 def aplicar_padding(m:int,digitos_padding:int)->int:
     """Dado un mensaje y un número de dígitos de padding, añade
