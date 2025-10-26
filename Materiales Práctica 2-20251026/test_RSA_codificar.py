@@ -1,6 +1,5 @@
 import pytest
 import rsa
-from test_imatlab import try_command
 
 
 def test_codificar_cadena() -> None:

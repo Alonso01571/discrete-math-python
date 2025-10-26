@@ -1,6 +1,5 @@
 import pytest
 import rsa
-from test_imatlab import try_command
 
 @pytest.mark.parametrize("m,digitos_padding,salida_esperada",[
     (2454,1,245),

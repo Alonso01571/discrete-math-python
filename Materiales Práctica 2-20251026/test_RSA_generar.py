@@ -1,7 +1,6 @@
 import pytest
 import modular
 import rsa
-from test_imatlab import try_command
 
 
 @pytest.mark.parametrize("rnd",range(10))

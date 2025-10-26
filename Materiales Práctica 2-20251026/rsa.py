@@ -12,10 +12,10 @@ Integrantes:
 Descripción:
 Librería para la realización de cifrado y descifrado usando el algoritmo RSA.
 """
-import Materiales_Practica1.modular as modular
+import modular
 from typing import Tuple,List
 
-import random # para elegir e 
+import random
 
 
 def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
