@@ -225,7 +225,7 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
 
     lista_cifrada = []
     for m in lista_codigos:
-        c = cifrar_cadena_rsa(m, n, e, digitos_padding)
+        c = cifrar_rsa(m, n, e, digitos_padding)
         lista_cifrada.append(c)
     return lista_cifrada
 
@@ -245,7 +245,15 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
     Raises:
         ValueError: Si, tras decodificar, alguno de los enteros del mensaje no representa un caracter unicode válido.    
     """
-    pass
+
+    lista_descifrada = []
+    for c in cList:
+        m = descifrar_rsa(c, n, d, digitos_padding)
+        lista_descifrada.append(m)
+
+    texto = decodificar_cadena(lista_descifrada)
+
+    return texto
 
 
 def romper_clave(n:int,e:int)->int:
@@ -280,4 +288,8 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     Raises:
         ValueError: Si el mensaje no se corresponde con ningún texto plano que haya sido codificado con RSA sin padding.
     """
-    pass
+    d = romper_clave(n, e)
+    texto = descifrar_cadena_rsa(cList, n, d, 0)
+    return texto
+
+
