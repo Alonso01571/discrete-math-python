@@ -201,10 +201,12 @@ def decodificar_cadena(m:List[int])->str:
     """
     decode = ""
     for i in m:
-        decode += chr(i)
+        try:
+            decode += chr(i)
+        except ValueError:
+            raise ValueError(f"{i} código Unicode inválido.")
 
     return decode
-
 
 def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
     """Cifra carácter a carácter una cadena de caracteres usando RSA con clave púbica (n,e)
@@ -225,7 +227,7 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
 
     lista_cifrada = []
     for m in lista_codigos:
-        c = cifrar_rsa(m, n, e, digitos_padding)
+        c = cifrar_cadena_rsa(m, n, e, digitos_padding)
         lista_cifrada.append(c)
     return lista_cifrada
 
@@ -248,11 +250,10 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
 
     lista_descifrada = []
     for c in cList:
-        m = descifrar_rsa(c, n, d, digitos_padding)
+        m = cifrar_cadena_rsa(c, n, d, digitos_padding)
         lista_descifrada.append(m)
 
     texto = decodificar_cadena(lista_descifrada)
-
     return texto
 
 
@@ -270,7 +271,10 @@ def romper_clave(n:int,e:int)->int:
     Raises:
         ValueError: Si no existe ninguna clave privada d compatible con la clave pública (n,e).
     """
-    pass
+    phi = modular.euler(n)
+    d = modular.inversa_mod_p(e, phi)
+
+    return d
 
 
 def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
