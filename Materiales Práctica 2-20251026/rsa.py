@@ -131,7 +131,9 @@ def cifrar_rsa(m:int,n:int,e:int,digitos_padding:int)->int:
 
     Raises: None
     """
-    pass
+    m_padding = aplicar_padding(m, digitos_padding)
+    c = modular.potencia_mod_p(m_padding, e, n)
+    return c
 
 
 def descifrar_rsa(c:int,n:int,d:int,digitos_padding:int)->int:
@@ -152,7 +154,9 @@ def descifrar_rsa(c:int,n:int,d:int,digitos_padding:int)->int:
 
     Raises: None
     """
-    pass
+    m_padding = modular.potencia_mod_p(c, d, n)
+    m = eliminar_padding(m_padding, digitos_padding)
+    return m
 
 
 def codificar_cadena(s:str)->List[int]:
