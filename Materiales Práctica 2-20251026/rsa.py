@@ -51,6 +51,7 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     e = random.choice(posibles_e)
 
     d = modular.inversa_mod_p(e,phi)
+
     return (n,e,d)
 
 def aplicar_padding(m:int,digitos_padding:int)->int:
@@ -73,7 +74,15 @@ def aplicar_padding(m:int,digitos_padding:int)->int:
         aplicar_padding(24,3)=24845
         aplicar_padding(24,0)=24
     """
-    pass
+    if digitos_padding == 0:
+        return m
+
+    m_str = str(m)
+    for i in range(digitos_padding):
+        digito_str = str(random.randint(0,9))
+        m_str += digito_str
+
+    return int(m_str)
 
 
 def eliminar_padding(m:int,digitos_padding:int)->int:
@@ -97,7 +106,12 @@ def eliminar_padding(m:int,digitos_padding:int)->int:
         eliminar_padding(2432,2)=24
         eliminar_padding(2432,0)=2432
     """
-    pass
+    if digitos_padding == 0:
+        return m
+    
+    m_str = str(m)
+
+    return int(m_str[:-digitos_padding])
 
 
 def cifrar_rsa(m:int,n:int,e:int,digitos_padding:int)->int:
