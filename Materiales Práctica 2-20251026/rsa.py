@@ -211,7 +211,13 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
 
     Raises: None
     """
-    pass
+    lista_codigos = codificar_cadena(s)
+
+    lista_cifrada = []
+    for m in lista_codigos:
+        c = cifrar_cadena_rsa(m, n, e, digitos_padding)
+        lista_cifrada.append(c)
+    return lista_cifrada
 
 
 def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
