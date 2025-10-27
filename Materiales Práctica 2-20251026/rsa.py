@@ -54,6 +54,7 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
 
     return (n,e,d)
 
+
 def aplicar_padding(m:int,digitos_padding:int)->int:
     """Dado un mensaje y un número de dígitos de padding, añade
     digitos_padding cifras aleatorias a la derecha del mensaje
@@ -78,7 +79,7 @@ def aplicar_padding(m:int,digitos_padding:int)->int:
         return m
 
     m_str = str(m)
-    for i in range(digitos_padding):
+    for _ in range(digitos_padding):
         digito_str = str(random.randint(0,9))
         m_str += digito_str
 
@@ -229,6 +230,7 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
     for m in lista_codigos:
         c = cifrar_cadena_rsa(m, n, e, digitos_padding)
         lista_cifrada.append(c)
+
     return lista_cifrada
 
 
@@ -254,6 +256,7 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
         lista_descifrada.append(m)
 
     texto = decodificar_cadena(lista_descifrada)
+
     return texto
 
 
@@ -294,6 +297,5 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     """
     d = romper_clave(n, e)
     texto = descifrar_cadena_rsa(cList, n, d, 0)
+
     return texto
-
-

@@ -312,7 +312,7 @@ def inversa_mod_p(n:int,p:int)->int:
         raise ZeroDivisionError
     n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla
     modulo = p
-    if coprimos(n, p) != 1: # Si no son coprimos, no son invertibles
+    if coprimos(n, p) != True: # Si no son coprimos, no son invertibles
         raise ZeroDivisionError
     
     if n == 1: # Caso trivial
