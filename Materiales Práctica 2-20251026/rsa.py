@@ -133,6 +133,7 @@ def cifrar_rsa(m:int,n:int,e:int,digitos_padding:int)->int:
     """
     m_padding = aplicar_padding(m, digitos_padding)
     c = modular.potencia_mod_p(m_padding, e, n)
+
     return c
 
 
@@ -156,6 +157,7 @@ def descifrar_rsa(c:int,n:int,d:int,digitos_padding:int)->int:
     """
     m_padding = modular.potencia_mod_p(c, d, n)
     m = eliminar_padding(m_padding, digitos_padding)
+
     return m
 
 
@@ -174,7 +176,11 @@ def codificar_cadena(s:str)->List[int]:
     Example:
         codificar_cadena("¡Hola mundo!")=[161, 72, 111, 108, 97, 32, 109, 117, 110, 100, 111, 33]
     """
-    pass
+    code = []
+    for i in s:
+        code.append(ord(i))
+
+    return code
 
 
 def decodificar_cadena(m:List[int])->str:
@@ -193,7 +199,11 @@ def decodificar_cadena(m:List[int])->str:
     Example:
         decodificar_cadena([161, 72, 111, 108, 97, 32, 109, 117, 110, 100, 111, 33])="¡Hola mundo!"
     """
-    pass
+    decode = ""
+    for i in m:
+        decode += chr(i)
+
+    return decode
 
 
 def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
