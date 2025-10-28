@@ -118,7 +118,7 @@ def factorizar(n:int)->Dict[int,int]:
 
     Examples:
         factorizar(12)={2: 2, 3: 1}
-        factorizar(0)={
+        factorizar(0)={}
     """
     if n == 0:
         return {}
@@ -279,6 +279,8 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return 0
     if exp == 0: # a^0 = 1, entonces como el mod no es 1, el resultado es siempre 1 mod p
         return 1
+    if p < 0: # Por si el modulo es negativo
+        p = abs(p)
     if exp == 1: # Calculamos el resto de la base con mod p
         return base % p
     if exp < 0: # Si el expnente es negativo, llamamos a la inversa y actualizamos el exponente [2^(-3) = (2^(-1))^3]
@@ -310,9 +312,13 @@ def inversa_mod_p(n:int,p:int)->int:
     """
     if p == 0:
         raise ZeroDivisionError
-    n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla
+    
+    if p < 0: # Por si el modulo es negativo
+        p = abs(p)
+
+    n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla o por si n es negativo
     modulo = p
-    if coprimos(n, p) != True: # Si no son coprimos, no son invertibles
+    if not coprimos(n, p): # Si no son coprimos, no son invertibles
         raise ZeroDivisionError
     
     if n == 1: # Caso trivial
@@ -425,6 +431,12 @@ def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int
     congruencias = []
     for i in range(len(alist)):
         a, b, p = alist[i], blist[i], plist[i]
+        # Normalizamos los signos para corregir el error
+        if p < 0:
+            p = abs(p)
+        a = a % p
+        b = b % p
+
         g = mcd(a,p)
         # Comprobamos si es posible resolver el sistema para cada congruencia
         if b % g != 0:

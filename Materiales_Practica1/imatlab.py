@@ -76,7 +76,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         a = int(matches[0][0])
         b = int(matches[0][1])
         if coprimos(a, b): #Reviso si son comrpimos y escribo si o no
-            fout.write("Si")
+            fout.write("Sí")
         else:
             fout.write("No")
 
