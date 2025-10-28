@@ -68,7 +68,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_primo(matches):
         numero = int(matches[0])
         if es_primo(numero): # Reviso si es primo y escribo si o no
-            fout.write("Si")
+            fout.write("Sí")
         else:
             fout.write("No")
 

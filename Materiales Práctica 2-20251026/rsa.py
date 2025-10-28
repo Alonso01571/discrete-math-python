@@ -112,6 +112,9 @@ def eliminar_padding(m:int,digitos_padding:int)->int:
     
     m_str = str(m)
 
+    if len(m_str) <= digitos_padding:
+        return 0
+
     return int(m_str[:-digitos_padding])
 
 
@@ -228,7 +231,7 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
 
     lista_cifrada = []
     for m in lista_codigos:
-        c = cifrar_cadena_rsa(m, n, e, digitos_padding)
+        c = cifrar_rsa(m, n, e, digitos_padding)
         lista_cifrada.append(c)
 
     return lista_cifrada
@@ -252,7 +255,7 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
 
     lista_descifrada = []
     for c in cList:
-        m = cifrar_cadena_rsa(c, n, d, digitos_padding)
+        m = descifrar_rsa(c, n, d, digitos_padding)
         lista_descifrada.append(m)
 
     texto = decodificar_cadena(lista_descifrada)
