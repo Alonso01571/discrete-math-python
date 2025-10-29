@@ -119,7 +119,10 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         if fact == {}:#Si no se puede fatorizar
             fout.write("0") #  escribo esto para que coincida con el test
         else:
-            fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()])) #devuelvo el primo y las veces que esta contenido
+            if type(fact) != dict:
+                fout.write(str(fact))
+            else:
+                fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()])) #devuelvo el primo y las veces que esta contenido
 
 
     def procesar_pow(matches):

@@ -103,48 +103,6 @@ def lista_primos(a,b)-> List[int]:
     
     return resultado
 
-    # Aseguramos empezar desde al menos 2, primer primo
-    a = max(2, a)
-
-    # Si b es 2 o menor devolvemos [] porque <=1 no es primo y si a es mayor que b tambien porque el intervalo no es valido
-    if b <= 2 or a >= b:
-        return []
-
-    # Calculamos los primos base hasta la raíz cuadrada de b con una criba normal
-    limite = int(b**0.5) + 1
-    es_primo_base = [True] * limite
-    es_primo_base[0] = es_primo_base[1] = False # 0 y 1 ya sabemos que no son primos
-    
-    # Aplicamos criba normal hasta sqrt(b)
-    for i in range(2, int(limite**0.5) + 1):
-        if es_primo_base[i]:
-            for j in range(i*i, limite, i): # Marcamos los múltiplos de i como no primos
-                es_primo_base[j] = False
-
-    # Obtenemos la lista de primos que usaremos para marcar en el intervalo [a,b)
-    primos_base = []
-    for i in range(2, limite):
-        if es_primo_base[i]:
-            primos_base.append(i)
-
-    # Inicializamos el rango [a,b) como posibles primos
-    inter = [True] * (b - a)
-
-    # Marcamos los múltiplos de los primos dentro del rango [a,b)
-    for p in primos_base:
-        # Calculamos el primer múltiplo de p dentro del rango [a,b)
-        inicio = max(p*p, ((a + p - 1)//p) * p)
-        for j in range(inicio, b, p):
-            inter[j - a] = False
-
-    # Devolvemos los números que han quedado como True, es decir, los primos
-    resultado = []
-    for i in range(b - a):
-        if inter[i]:
-            resultado.append(a + i)
-    
-    return resultado
-
 
 def factorizar(n:int)->Dict[int,int]:
     """ Recibe  un entero n y devuelve un diccionario cuyas claves son los primos que dividen a n y sus valores los
@@ -164,6 +122,9 @@ def factorizar(n:int)->Dict[int,int]:
     """
     if n == 0:
         return {}
+    
+    if n == 1 or n == -1:
+        return n
     
     factores = {}
     temp = abs(n) # Trabajamos con positivos, y con una copia para no alterar el original

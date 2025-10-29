@@ -123,6 +123,9 @@ def factorizar(n:int)->Dict[int,int]:
     if n == 0:
         return {}
     
+    if n == 1 or n == -1:
+        return n
+    
     factores = {}
     temp = abs(n) # Trabajamos con positivos, y con una copia para no alterar el original
     
