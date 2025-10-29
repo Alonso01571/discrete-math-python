@@ -52,6 +52,13 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
             e = p_e
             break
 
+    # Otra forma posible pero tarda muchisimo
+    # posibles_e = []
+    # for p_e in range(3,phi):
+    #     if modular.coprimos(p_e, phi) == True:
+    #         posibles_e.append(p_e)
+    # e = random.choice(posibles_e)
+
     d = modular.inversa_mod_p(e,phi)
 
     return (n,e,d)

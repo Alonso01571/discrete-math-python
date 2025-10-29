@@ -81,6 +81,31 @@ def lista_primos(a,b)-> List[int]:
     # Aseguramos empezar desde al menos 2, primer primo
     a = max(2, a)
 
+    # Si b es 2 0 menor devolvemos [] porque <=1 no es primo y si a es mayor que b tambien porque el intervalo no es valido   
+    if b <= 2 or a >= b:
+        return []
+    
+    # creamos la lista desde 0 a b sin incluir b, cada indice es el nmero respectivo
+    lista = [1] * b
+    lista[0] = lista[1] = 0 # 0 y 1 ya sabemos que no son primos
+    
+    # Aplicamos criba
+    for i in range(2, int(b**0.5) + 1): # Recorremos numeros hasta sqrt(b)
+        if lista[i] == 1:
+            for j in range(i*i, b, i): # Si es primo, cambiamos todos los multiplos de ese primo de la lista a Falso
+                lista[j] = 0
+    
+    # Dvolovemos los primos desde a hasta b sin incluir b
+    resultado = []
+    for i in range(a, b):
+        if lista[i] == 1:
+            resultado.append(i)
+    
+    return resultado
+
+    # Aseguramos empezar desde al menos 2, primer primo
+    a = max(2, a)
+
     # Si b es 2 o menor devolvemos [] porque <=1 no es primo y si a es mayor que b tambien porque el intervalo no es valido
     if b <= 2 or a >= b:
         return []
