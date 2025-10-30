@@ -27,11 +27,8 @@ def pedir_entero(texto: str, min_val=None) -> int:
                 raise ValueError
             return val
         except ValueError:
-            print("Entrada no válida: introduce un número entero.")
+            print("Entrada no válida: introduce un número entero.") 
 
-        
-
-        
     
 
 if __name__ == "__main__":
@@ -78,5 +75,3 @@ if __name__ == "__main__":
         print(f"  - {priv_filename.name}")
 
         cancelado = True
-
-

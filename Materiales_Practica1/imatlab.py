@@ -68,7 +68,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
     def procesar_primo(matches):
         numero = int(matches[0])
         if es_primo(numero): # Reviso si es primo y escribo si o no
-            fout.write("Si")
+            fout.write("Sí")
         else:
             fout.write("No")
 
@@ -76,7 +76,7 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         a = int(matches[0][0])
         b = int(matches[0][1])
         if coprimos(a, b): #Reviso si son comrpimos y escribo si o no
-            fout.write("Si")
+            fout.write("Sí")
         else:
             fout.write("No")
 
@@ -119,7 +119,10 @@ def run_commands(fin:TextIO,fout:TextIO): #salida predeterminada por terminal
         if fact == {}:#Si no se puede fatorizar
             fout.write("0") #  escribo esto para que coincida con el test
         else:
-            fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()])) #devuelvo el primo y las veces que esta contenido
+            if type(fact) != dict:
+                fout.write(str(fact))
+            else:
+                fout.write(", ".join([f"{p}: {e}" for p, e in fact.items()])) #devuelvo el primo y las veces que esta contenido
 
 
     def procesar_pow(matches):

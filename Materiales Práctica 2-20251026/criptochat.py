@@ -29,6 +29,7 @@ while accion != "S":
 
         for i in c:
             print(i, end=" ")
+        print()
 
     elif accion == "D":
         cifrado = input(f"Intoduce el texto cifrado proveniente de {usuario2}: ")

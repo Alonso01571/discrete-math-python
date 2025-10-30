@@ -86,19 +86,19 @@ def lista_primos(a,b)-> List[int]:
         return []
     
     # creamos la lista desde 0 a b sin incluir b, cada indice es el nmero respectivo
-    lista = [True] * b
-    lista[0] = lista[1] = False # 0 y 1 ya sabemos que no son primos
+    lista = [1] * b
+    lista[0] = lista[1] = 0 # 0 y 1 ya sabemos que no son primos
     
     # Aplicamos criba
     for i in range(2, int(b**0.5) + 1): # Recorremos numeros hasta sqrt(b)
-        if lista[i]:
+        if lista[i] == 1:
             for j in range(i*i, b, i): # Si es primo, cambiamos todos los multiplos de ese primo de la lista a Falso
-                lista[j] = False
+                lista[j] = 0
     
     # Dvolovemos los primos desde a hasta b sin incluir b
     resultado = []
     for i in range(a, b):
-        if lista[i]:
+        if lista[i] == 1:
             resultado.append(i)
     
     return resultado
@@ -118,10 +118,13 @@ def factorizar(n:int)->Dict[int,int]:
 
     Examples:
         factorizar(12)={2: 2, 3: 1}
-        factorizar(0)={
+        factorizar(0)={}
     """
     if n == 0:
         return {}
+    
+    if n == 1 or n == -1:
+        return n
     
     factores = {}
     temp = abs(n) # Trabajamos con positivos, y con una copia para no alterar el original
@@ -279,6 +282,8 @@ def potencia_mod_p(base:int, exp:int, p:int) -> int:
         return 0
     if exp == 0: # a^0 = 1, entonces como el mod no es 1, el resultado es siempre 1 mod p
         return 1
+    if p < 0: # Por si el modulo es negativo
+        p = abs(p)
     if exp == 1: # Calculamos el resto de la base con mod p
         return base % p
     if exp < 0: # Si el expnente es negativo, llamamos a la inversa y actualizamos el exponente [2^(-3) = (2^(-1))^3]
@@ -310,9 +315,13 @@ def inversa_mod_p(n:int,p:int)->int:
     """
     if p == 0:
         raise ZeroDivisionError
-    n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla
+    
+    if p < 0: # Por si el modulo es negativo
+        p = abs(p)
+
+    n = n % p # Hago los numeros mas pequeños para tener una operacion mas sencilla o por si n es negativo
     modulo = p
-    if coprimos(n, p) != True: # Si no son coprimos, no son invertibles
+    if not coprimos(n, p): # Si no son coprimos, no son invertibles
         raise ZeroDivisionError
     
     if n == 1: # Caso trivial
@@ -425,6 +434,12 @@ def resolver_sistema_congruencias(alist:List[int],blist:List[int],plist:List[int
     congruencias = []
     for i in range(len(alist)):
         a, b, p = alist[i], blist[i], plist[i]
+        # Normalizamos los signos para corregir el error
+        if p < 0:
+            p = abs(p)
+        a = a % p
+        b = b % p
+
         g = mcd(a,p)
         # Comprobamos si es posible resolver el sistema para cada congruencia
         if b % g != 0:

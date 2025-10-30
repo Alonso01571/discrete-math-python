@@ -23,7 +23,7 @@ def test_raiz_mod_p_no_existe():
     (9,3,"0, 0"),
     #COMPLETAR 
 ])
-def test_inversa_imatlab(n: int, p:int, salida_esperada: str) -> None:
+def test_raiz_imatlab(n: int, p:int, salida_esperada: str) -> None:
     try_command(f"raiz({n},{p})",salida_esperada)
 
 
@@ -52,5 +52,5 @@ def test_ecuacion_cuadratica_no_existe(a:int, b:int, c: int, p:int) -> None:
     (4,1,3,11,"NE"),
     #COMPLETAR 
 ])
-def test_inversa_imatlab(a:int, b:int, c: int, p:int, salida_esperada: str) -> None:
+def test_ecuacion_cuadratica_imatlab(a:int, b:int, c: int, p:int, salida_esperada: str) -> None:
     try_command(f"ecCuadratica({a},{b},{c},{p})",salida_esperada)

@@ -17,7 +17,7 @@ def test_es_primo_basico(n: int, salida_esperada: bool) -> None:
 
 @pytest.mark.parametrize("n,salida_esperada",[
     (4,"No"),
-    (5,"Si"),
+    (5,"Sí"),
     #(0,COMPLETAR),
     #(1,COMPLETAR),
     #(-1,COMPLETAR),

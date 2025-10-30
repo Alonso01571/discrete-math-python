@@ -39,16 +39,25 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     lista = modular.lista_primos(min_primo, max_primo)
     if len(lista) < 2:
         raise ValueError
-    p, q = lista[0], lista[1]
+    p = random.choice(lista)
+    q = random.choice(lista)
+    while p == q:
+        q = random.choice(lista)
     n = p*q
 
     phi = (p-1)*(q-1)
 
-    posibles_e = []
     for p_e in range(3,phi):
         if modular.coprimos(p_e, phi) == True:
-            posibles_e.append(p_e)
-    e = random.choice(posibles_e)
+            e = p_e
+            break
+
+    # Otra forma posible pero tarda muchisimo
+    # posibles_e = []
+    # for p_e in range(3,phi):
+    #     if modular.coprimos(p_e, phi) == True:
+    #         posibles_e.append(p_e)
+    # e = random.choice(posibles_e)
 
     d = modular.inversa_mod_p(e,phi)
 
@@ -111,6 +120,9 @@ def eliminar_padding(m:int,digitos_padding:int)->int:
         return m
     
     m_str = str(m)
+
+    if len(m_str) <= digitos_padding:
+        return 0
 
     return int(m_str[:-digitos_padding])
 

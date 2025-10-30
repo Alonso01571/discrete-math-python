@@ -26,5 +26,5 @@ def test_legendre_cero():
     (2,0,"NE"),
     #COMPLETAR 
 ])
-def test_inversa_imatlab(n: int, p:int, salida_esperada: str) -> None:
+def test_legendre_imatlab(n: int, p:int, salida_esperada: str) -> None:
     try_command(f"legendre({n},{p})",salida_esperada)
