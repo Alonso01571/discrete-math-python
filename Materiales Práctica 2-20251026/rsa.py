@@ -326,10 +326,12 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     Raises:
         ValueError: Si el mensaje no se corresponde con ningún texto plano que haya sido codificado con RSA sin padding.
     """
+    # Creamos un diccionario donde cada clave es un valor ascii (1-255) y calada valor es la clave cifrada con n y e dados
     valores = {}
     for i in range(1, 256):
         valores[i] = cifrar_rsa(i, n, e, 0)
 
+    # Invertimos el 
     valores_invertido = {}
     for clave, valor in valores.items():
         valores_invertido[valor] = clave
@@ -340,3 +342,8 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
         texto += chr(cList[c])
 
     return texto
+
+    # d = romper_clave(n, e)
+    # texto = descifrar_cadena_rsa(cList, n, d, diggitos_padding)
+
+    # return texto
