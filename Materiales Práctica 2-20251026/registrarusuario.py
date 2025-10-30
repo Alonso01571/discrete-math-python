@@ -17,25 +17,6 @@ def pedir_nombre() -> str:
 
         return nombre
     
-# def min_primo():
-#     while True:
-#         try:
-#             p_min = int(input("Valor mínimo (incluido) del intervalo para p1 y p2, mínimo 2"))
-#             if p_min < 2:
-#                 raise ValueError
-#             return p_min
-#         except ValueError:
-#             print("introduce un numero entero")
-
-# def max_primo(p_min):
-#     while True:
-#         try:
-#             p_max = int(input("Valor mínimo (incluido) del intervalo para p1 y p2, mínimo 4"))
-#             if p_max < 4 or p_max < p_min:
-#                 raise ValueError
-#             return p_max
-#         except ValueError:
-#             print("introduce un numero entero")
     
 def pedir_entero(texto: str, min_val=None) -> int:
     while True:
@@ -73,8 +54,8 @@ if __name__ == "__main__":
         usuarios_dir = Path.cwd() / "Usuarios"
         usuarios_dir.mkdir(parents=True, exist_ok=True)
 
-        pub_filename = usuarios_dir / f"pub {nombre}.txt"
-        priv_filename = usuarios_dir / f"priv {nombre}.txt"
+        pub_filename = usuarios_dir / f"pub_{nombre}.txt"
+        priv_filename = usuarios_dir / f"priv_{nombre}.txt"
 
         if pub_filename.exists() or priv_filename.exists():
             respuesta = input(f"Ya existen ficheros para el usuario '{nombre}'. ¿Deseas sobrescribirlos? [si/no]: ").strip().lower()
