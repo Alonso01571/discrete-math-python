@@ -340,6 +340,3 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
         texto += chr(cList[c])
 
     return texto
-
-    d = romper_clave(n, e)
-    texto = descifrar_cadena_rsa(cList, n, d, 0)
