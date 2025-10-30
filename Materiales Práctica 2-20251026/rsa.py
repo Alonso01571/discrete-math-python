@@ -330,7 +330,16 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     Raises:
         ValueError: Si el mensaje no se corresponde con ningún texto plano que haya sido codificado con RSA sin padding.
     """
-    d = romper_clave(n, e)
-    texto = descifrar_cadena_rsa(cList, n, d, 0)
+    valores = {}
+    for i in range(1, 256):
+        valores[i] = cifrar_rsa(i, n, e, 0)
+
+    texto = ""
+    for c in range(len(cList)):
+        cList[c] = valores[cList[c]]
+        texto += chr(cList[c])
 
     return texto
+
+    d = romper_clave(n, e)
+    texto = descifrar_cadena_rsa(cList, n, d, 0)
