@@ -36,29 +36,37 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     Raises:
         ValueError: Si no es posible encontrar una pareja de primos distintos p1,p2 entre min_primo y max_primo
     """
+    # crear lista de primos en el rango dado y elijir dos distintos al azar
     lista = modular.lista_primos(min_primo, max_primo)
     if len(lista) < 2:
         raise ValueError
     p = random.choice(lista)
     q = random.choice(lista)
+    # Asegurar que son distintos
     while p == q:
         q = random.choice(lista)
+
+    # calcular el módulo n
     n = p*q
 
+    #calcular phi(n)
     phi = (p-1)*(q-1)
 
+    # Se ha escogido el primer coprimo con phi(n), para disminuir el tiempo de cálculo
+    # Considerando que no es necesario que e sea muy grande
     for p_e in range(3,phi):
         if modular.coprimos(p_e, phi) == True:
             e = p_e
             break
 
-    # Otra forma posible pero tarda muchisimo
+    # Otra forma posible que añade mucho tiempo de cálculo
     # posibles_e = []
     # for p_e in range(3,phi):
     #     if modular.coprimos(p_e, phi) == True:
     #         posibles_e.append(p_e)
     # e = random.choice(posibles_e)
 
+    # calculo d
     d = modular.inversa_mod_p(e,phi)
 
     return (n,e,d)
@@ -84,10 +92,12 @@ def aplicar_padding(m:int,digitos_padding:int)->int:
         aplicar_padding(24,3)=24845
         aplicar_padding(24,0)=24
     """
+    # Si no hay padding, devuelver m
     if digitos_padding == 0:
         return m
 
     m_str = str(m)
+    # Añadoçir digitos de padding al final en forma de string
     for _ in range(digitos_padding):
         digito_str = str(random.randint(0,9))
         m_str += digito_str
@@ -121,9 +131,11 @@ def eliminar_padding(m:int,digitos_padding:int)->int:
     
     m_str = str(m)
 
+    # Si el padding es mayor o igual que la longitud del mensaje, devuelver 0 (False) ya que no tiene sentido
     if len(m_str) <= digitos_padding:
         return 0
 
+    # Eliminar los últimos digitos de padding 
     return int(m_str[:-digitos_padding])
 
 
@@ -144,7 +156,9 @@ def cifrar_rsa(m:int,n:int,e:int,digitos_padding:int)->int:
 
     Raises: None
     """
+    # Aplicar padding
     m_padding = aplicar_padding(m, digitos_padding)
+    # Cifrar con RSA
     c = modular.potencia_mod_p(m_padding, e, n)
 
     return c
@@ -192,7 +206,6 @@ def codificar_cadena(s:str)->List[int]:
     code = []
     for i in s:
         code.append(ord(i))
-
     return code
 
 
@@ -217,6 +230,7 @@ def decodificar_cadena(m:List[int])->str:
         try:
             decode += chr(i)
         except ValueError:
+            # En caso de error, imprimir mensaje de error y lanzar excepción
             raise ValueError(f"{i} código Unicode inválido.")
 
     return decode
@@ -236,9 +250,11 @@ def cifrar_cadena_rsa(s:str,n:int,e:int,digitos_padding:int)->List[int]:
 
     Raises: None
     """
+    # Convertir cadena a lista de códigos unicode
     lista_codigos = codificar_cadena(s)
 
     lista_cifrada = []
+    # Cifrar cada código unicode con RSA y padding
     for m in lista_codigos:
         c = cifrar_rsa(m, n, e, digitos_padding)
         lista_cifrada.append(c)
@@ -261,12 +277,13 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
     Raises:
         ValueError: Si, tras decodificar, alguno de los enteros del mensaje no representa un caracter unicode válido.    
     """
-
     lista_descifrada = []
     for c in cList:
+        # Descifrar cada entero con RSA y eliminar padding
         m = descifrar_rsa(c, n, d, digitos_padding)
         lista_descifrada.append(m)
 
+    # Convertir lista de códigos unicode a cadena de caracteres
     texto = decodificar_cadena(lista_descifrada)
 
     return texto
@@ -286,7 +303,9 @@ def romper_clave(n:int,e:int)->int:
     Raises:
         ValueError: Si no existe ninguna clave privada d compatible con la clave pública (n,e).
     """
+    # calcular phi sin conocer p y q
     phi = modular.euler(n)
+    # calcular d a partir de e y phi(n)
     d = modular.inversa_mod_p(e, phi)
 
     return d
@@ -311,9 +330,13 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     for i in range(1, 256):
         valores[i] = cifrar_rsa(i, n, e, 0)
 
+    valores_invertido = {}
+    for clave, valor in valores.items():
+        valores_invertido[valor] = clave
+
     texto = ""
     for c in range(len(cList)):
-        cList[c] = valores[cList[c]] # Linea con problema
+        cList[c] = valores_invertido[cList[c]]
         texto += chr(cList[c])
 
     return texto
