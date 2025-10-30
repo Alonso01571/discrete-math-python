@@ -182,7 +182,9 @@ def descifrar_rsa(c:int,n:int,d:int,digitos_padding:int)->int:
 
     Raises: None
     """
+    # Desciframos el mensaje
     m_padding = modular.potencia_mod_p(c, d, n)
+    # Eliminamos el padding
     m = eliminar_padding(m_padding, digitos_padding)
 
     return m
@@ -229,7 +231,7 @@ def decodificar_cadena(m:List[int])->str:
     for i in m:
         try:
             decode += chr(i)
-        except ValueError:
+        except ValueError: # Si alguno de los enteros no representa un caracter unicode válido
             # En caso de error, imprimir mensaje de error y lanzar excepción
             raise ValueError(f"{i} código Unicode inválido.")
 
@@ -279,12 +281,15 @@ def descifrar_cadena_rsa(cList:List[int],n:int,d:int,digitos_padding:int)->str:
     """
     lista_descifrada = []
     for c in cList:
-        # Descifrar cada entero con RSA y eliminar padding
+        # Descifrar cada entero con RSA y elimina padding
         m = descifrar_rsa(c, n, d, digitos_padding)
         lista_descifrada.append(m)
 
     # Convertir lista de códigos unicode a cadena de caracteres
-    texto = decodificar_cadena(lista_descifrada)
+    try:
+        texto = decodificar_cadena(lista_descifrada)
+    except: # Si, tras decodificar, alguno de los enteros del mensaje no representa un caracter unicode válido
+        raise ValueError
 
     return texto
 
@@ -306,7 +311,11 @@ def romper_clave(n:int,e:int)->int:
     # calcular phi sin conocer p y q
     phi = modular.euler(n)
     # calcular d a partir de e y phi(n)
-    d = modular.inversa_mod_p(e, phi)
+    try:
+        d = modular.inversa_mod_p(e, phi)
+    except ZeroDivisionError:
+        # Si no existe ninguna clave privada d compatible con la clave pública (n,e)
+        raise ValueError
 
     return d
 
@@ -331,17 +340,26 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     for i in range(1, 256):
         valores[i] = cifrar_rsa(i, n, e, 0)
 
-    # Invertimos el 
+    # Invertimos el diccionario para que la clave sea el valor y el valor la clave
     valores_invertido = {}
     for clave, valor in valores.items():
         valores_invertido[valor] = clave
 
+    # Inicializamos el texto descifrado vacio
+    # Recorremos la lista cifrada elemento a elemento y cogemos el valor de cada numero cifrado del diccionario invertido
     texto = ""
     for c in range(len(cList)):
-        cList[c] = valores_invertido[cList[c]]
-        texto += chr(cList[c])
+        try:
+            cList[c] = valores_invertido[cList[c]]
+            # Para cada nuevo valor descifrado, lo pasamos a caracter y lo concatenamos a texto
+            texto += chr(cList[c])
+        except:
+            # Si el mensaje no se corresponde con ningún texto plano que haya sido codificado con RSA sin padding
+            raise ValueError
 
     return texto
+
+    # Otra forma de hacerlo con fuerza bruta pero tarda mas, funciona con padding
 
     # d = romper_clave(n, e)
     # texto = descifrar_cadena_rsa(cList, n, d, diggitos_padding)
