@@ -103,6 +103,35 @@ def lista_primos(a,b)-> List[int]:
     
     return resultado
 
+    # Usamos una libreria que para cada elemento de la lista creada ocupa menos memoria RAM, no acelera nada
+    from bitarray import bitarray
+
+    # Aseguramos empezar desde al menos 2, primer primo
+    a = max(2, a)
+
+    # Si b es 2 o menor devolvemos [] porque <=1 no es primo y si a es mayor que b también porque el intervalo no es válido   
+    if b <= 2 or a >= b:
+        return []
+    
+    # Creamos bitarray de tamaño b y lo inicializamos todo a True
+    lista = bitarray(b)
+    lista.setall(True)
+    lista[0] = lista[1] = False  # 0 y 1 ya sabemos que no son primos
+
+    # Aplicamos criba
+    for i in range(2, int(b**0.5) + 1):  # Recorremos números hasta sqrt(b)
+        if lista[i]:
+            for j in range(i*i, b, i):  # Marcamos los múltiplos de i
+                lista[j] = False
+    
+    # Devolvemos los primos desde a hasta b sin incluir b
+    resultado = []
+    for i in range(a, b):
+        if lista[i]:
+            resultado.append(i)
+    
+    return resultado
+
 
 def factorizar(n:int)->Dict[int,int]:
     """ Recibe  un entero n y devuelve un diccionario cuyas claves son los primos que dividen a n y sus valores los
