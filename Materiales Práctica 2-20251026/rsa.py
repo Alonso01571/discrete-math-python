@@ -313,7 +313,7 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
 
     texto = ""
     for c in range(len(cList)):
-        cList[c] = valores[cList[c]]
+        cList[c] = valores[cList[c]] # Linea con problema
         texto += chr(cList[c])
 
     return texto
