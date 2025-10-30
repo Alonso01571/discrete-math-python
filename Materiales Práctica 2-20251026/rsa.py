@@ -307,7 +307,7 @@ def romper_clave(n:int,e:int)->int:
     Raises:
         ValueError: Si no existe ninguna clave privada d compatible con la clave pública (n,e).
     """
-    # calcular phi(n) sin conocer p y q
+    # calcular phi sin conocer p y q
     phi = modular.euler(n)
     # calcular d a partir de e y phi(n)
     d = modular.inversa_mod_p(e, phi)

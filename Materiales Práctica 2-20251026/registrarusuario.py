@@ -12,10 +12,10 @@ def pedir_nombre() -> str:
         if not nombre:
             print("El nombre no puede estar vacío")
         
-        if patron_prohibidos.search(nombre): # validar con regex
+        elif patron_prohibidos.search(nombre): # validar con regex
             print('El nombre contiene caracteres no permitidos (\\ / : * ? " < > |), escoja otro nombre.')
-
-        return nombre
+        else:
+            return nombre
     
     
 def pedir_entero(texto: str, min_val=None) -> int:
@@ -77,7 +77,7 @@ if __name__ == "__main__":
         with priv_filename.open("w", encoding="utf-8") as fpriv:
             fpriv.write(f"{d}\n")
 
-    
+
         print("Usuario registrado correctamente.")
         print(f"Ficheros creados en: {usuarios_dir}")
         print(f"  - {pub_filename.name}")
