@@ -2,6 +2,7 @@ import os
 import re
 import rsa
 from pathlib import Path
+import math
 
 def pedir_nombre() -> str:
     
@@ -45,10 +46,19 @@ if __name__ == "__main__":
         min_primo = pedir_entero("Valor mínimo (incluido) del intervalo para p1 y p2, mínimo 2: ", min_val=2)
         max_p_min = max(min_primo,4)
         max_primo = pedir_entero("Valor máximo (exluido) del intervalo para p1 y p2, mínimo 4: ", min_val=max_p_min)
-        digitos_padding = pedir_entero("Número de cifras de padding para la comunicación con ese usuario: ", min_val=0)
 
         # Generar claves de RSA 
         n, e, d = rsa.generar_claves(min_primo, max_primo)
+
+        max_code = 0x10FFFF # 1114111
+        max_padding = math.floor(math.log10((n - 1) / max_code)) # Explicad en memoria
+        # Si no se puede usar padding
+        if max_padding < 0:
+            max_padding = 0
+        digitos_padding = pedir_entero(f"Número de cifras de padding para la comunicación con ese usuario max numero para n seleccionada es {max_padding}: ", min_val=0)
+        # Si introduce un numero no debido
+        if digitos_padding > max_padding:
+            digitos_padding = pedir_entero(f"Número de cifras de padding para la comunicación con ese usuario max numero para n seleccionada es {max_padding}: ", min_val=0)
 
         # Se ha empleado la clase Path de pathlib para manejar rutas de ficheros
         # Path,cwd() devuelve la ruta del directorio actual, creamos una subcarpeta "Usuarios"

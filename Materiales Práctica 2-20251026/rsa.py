@@ -335,9 +335,13 @@ def ataque_texto_elegido(cList:List[int],n:int,e:int)->str:
     Raises:
         ValueError: Si el mensaje no se corresponde con ningún texto plano que haya sido codificado con RSA sin padding.
     """
+    # Máximo unicode válido
+    max_unicode = 0x10FFFF  # 1114111
+    max_comprobacion = min(max_unicode, n - 1) # Comprobamos solamente hasta < n porque RSA los reduce módulo n
+
     # Creamos un diccionario donde cada clave es un valor ascii (1-255) y calada valor es la clave cifrada con n y e dados
     valores = {}
-    for i in range(1, 256):
+    for i in range(1, max_comprobacion + 1):
         valores[i] = cifrar_rsa(i, n, e, 0)
 
     # Invertimos el diccionario para que la clave sea el valor y el valor la clave
