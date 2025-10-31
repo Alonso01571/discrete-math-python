@@ -13,10 +13,11 @@ def pedir_nombre() -> str:
         if not nombre:
             print("El nombre no puede estar vacío")
         
-        if patron_prohibidos.search(nombre): # validar con regex
+        elif patron_prohibidos.search(nombre): # validar con regex
             print('El nombre contiene caracteres no permitidos (\\ / : * ? " < > |), escoja otro nombre.')
-
-        return nombre
+        
+        else:
+            return nombre
     
     
 def pedir_entero(texto: str, min_val=None) -> int:
@@ -57,7 +58,7 @@ if __name__ == "__main__":
             max_padding = 0
         digitos_padding = pedir_entero(f"Número de cifras de padding para la comunicación con ese usuario max numero para n seleccionada es {max_padding}: ", min_val=0)
         # Si introduce un numero no debido
-        if digitos_padding > max_padding:
+        while digitos_padding > max_padding:
             digitos_padding = pedir_entero(f"Número de cifras de padding para la comunicación con ese usuario max numero para n seleccionada es {max_padding}: ", min_val=0)
 
         # Se ha empleado la clase Path de pathlib para manejar rutas de ficheros

@@ -36,15 +36,22 @@ def generar_claves(min_primo:int,max_primo:int)-> Tuple[int,int,int]:
     Raises:
         ValueError: Si no es posible encontrar una pareja de primos distintos p1,p2 entre min_primo y max_primo
     """
-    # crear lista de primos en el rango dado y elijir dos distintos al azar
-    lista = modular.lista_primos(min_primo, max_primo)
+    # Inicializamos una lista
+    lista = []
+    # Recorremos los numeros del rango
+    for i in range(min_primo, max_primo):
+        if modular.es_primo(i):
+            lista.append(i) # Si es primo añadimos a lista
+            # Solo necesitamos 2
+            if len(lista) == 2:
+                break
+
+    # Si no existen dos numerosprimos en el rango dado
     if len(lista) < 2:
         raise ValueError
-    p = random.choice(lista)
-    q = random.choice(lista)
-    # Asegurar que son distintos
-    while p == q:
-        q = random.choice(lista)
+
+    # Asignamos
+    p, q = lista[0], lista[1]
 
     # calcular el módulo n
     n = p*q
