@@ -52,7 +52,7 @@ if __name__ == "__main__":
         n, e, d = rsa.generar_claves(min_primo, max_primo)
 
         max_code = 0x10FFFF # 1114111
-        max_padding = math.floor(math.log10((n - 1) / max_code)) # Explicad en memoria
+        max_padding = math.floor(math.log10((n) / max_code)) # Explicad en memoria
         # Si no se puede usar padding
         if max_padding < 0:
             max_padding = 0
