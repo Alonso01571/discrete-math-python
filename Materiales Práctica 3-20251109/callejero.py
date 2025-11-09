@@ -18,6 +18,7 @@ Complétese esta descripción según las funcionalidades agregadas por el grupo.
 import osmnx as ox
 import networkx as nx
 import pandas as pd
+import re
 
 from typing import Tuple
 
@@ -114,7 +115,29 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
         busca_direccion("Calle de Alberto Aguilera, 23", data)=(40.42998055555555,3.7112583333333333)
         busca_direccion("Calle de Alberto Aguilera, 25", data)=(40.43013055555555,3.7126916666666667)
     """
-    pass
+    calle, numero = direccion.split(", ")
+    numero = int(numero)
+
+    pattern = r"([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+) (de|del|de la|de los|de las) ([A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+)"
+
+    match = re.search(pattern, calle)
+
+    quitar_acentos = {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U"}
+    tabla = str.maketrans(quitar_acentos)
+
+    clase = match.group(1).upper()
+    par = match.group(2).upper()
+    nombre = match.group(3).upper().translate(tabla)
+
+    fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre) & (callejero["NUMERO"] == numero)]
+    
+    if fila.empty:
+        raise AdressNotFoundError
+    
+    latitud = fila["LATITUD"].iloc[0]
+    longitud = fila["LONGITUD"].iloc[0]
+
+    return latitud, longitud
 
 
 
