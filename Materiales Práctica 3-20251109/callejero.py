@@ -15,10 +15,11 @@ Librería con herramientas y clases auxiliares necesarias para la representació
 Complétese esta descripción según las funcionalidades agregadas por el grupo.
 """
 
-import osmnx as ox
-import networkx as nx
+# import osmnx as ox
+# import networkx as nx
 import pandas as pd
 import re
+from fuzzywuzzy import process
 
 from typing import Tuple
 
@@ -86,8 +87,7 @@ def carga_callejero() -> pd.DataFrame:
     except FileNotFoundError:
         raise FileNotFoundError(f"El fichero '{fichero}' no existe en el directorio actual.")
 
-    columnas = ["VIA CLASE", "VIA PAR", "VIA NOMBRE", "NUMERO",
-                "LATITUD", "LONGITUD"]
+    columnas = ["VIA_CLASE", "VIA_PAR", "VIA_NOMBRE", "NUMERO", "LATITUD", "LONGITUD"]
 
     df = df[columnas].copy()
 
@@ -95,7 +95,6 @@ def carga_callejero() -> pd.DataFrame:
     df["LONGITUD"] = df["LONGITUD"].apply(gms_a_decimal)
 
     return df
-
 
 
 def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]:
@@ -132,7 +131,16 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
     fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre) & (callejero["NUMERO"] == numero)]
     
     if fila.empty:
-        raise AdressNotFoundError
+        nombres = callejero["VIA_NOMBRE"].unique().tolist()
+        nombre_aprox, score = process.extractOne(nombre, nombres)
+
+        if score < 75:
+            raise AdressNotFoundError
+        
+        fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre_aprox) & (callejero["NUMERO"] == numero)]
+
+        if fila.empty:
+            raise AdressNotFoundError
     
     latitud = fila["LATITUD"].iloc[0]
     longitud = fila["LONGITUD"].iloc[0]
@@ -141,26 +149,32 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
 
 
 
-############## Parte 4 ##############
+# ############## Parte 4 ##############
 
 
-def carga_grafo() -> nx.MultiDiGraph:
-    """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
-    Args: None
-    Returns:
-        nx.MultiDiGraph: Quiver de las calles de Madrid.
-    Raises:
-        ServiceNotAvailableError: Si no es posible recuperar el grafo de OpenStreetMap.
-    """
-    pass
+# def carga_grafo() -> nx.MultiDiGraph:
+#     """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
+#     Args: None
+#     Returns:
+#         nx.MultiDiGraph: Quiver de las calles de Madrid.
+#     Raises:
+#         ServiceNotAvailableError: Si no es posible recuperar el grafo de OpenStreetMap.
+#     """
+#     pass
 
 
-def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
-    """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
-    Args:
-        multidigrafo: multidigrafo de las calles de Madrid obtenido de OpenStreetMap.
-    Returns:
-        nx.DiGraph: Grafo dirigido y sin bucles asociado al multidigrafo dado.
-    Raises: None
-    """
-    pass
+# def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
+#     """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
+#     Args:
+#         multidigrafo: multidigrafo de las calles de Madrid obtenido de OpenStreetMap.
+#     Returns:
+#         nx.DiGraph: Grafo dirigido y sin bucles asociado al multidigrafo dado.
+#     Raises: None
+#     """
+#     pass
+
+if __name__ == "__main__":
+    df = carga_callejero()
+    direccion = "Calle de Roda de Bara, 1"
+    latitud, longitud = busca_direccion(direccion, df)
+    print(latitud, longitud)
