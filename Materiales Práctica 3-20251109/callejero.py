@@ -54,19 +54,46 @@ class AdressNotFoundError(Exception):
 
 ############## Parte 2 ##############
 
+def gms_a_decimal(cadena):
+    patron = r'(\d+)°(\d+)\'(\d+(?:\.\d+)?)\'\'\s*([NSEW])'
+    grados, minutos, segundos, orient = re.findall(patron, cadena)[0]
+
+    grados = float(grados)
+    minutos = float(minutos)
+    segundos = float(segundos)
+
+    decimal = grados + minutos / 60 + segundos / 3600
+
+    if orient in ['S', 'W']:
+        decimal = -decimal
+    return decimal
 
 def carga_callejero() -> pd.DataFrame:
-    """ Función que carga el callejero de Madrid, lo procesa y devuelve
-    un DataFrame con los datos procesados
-    
-    Args: None
-    Returns:
-        DataFrame: dataframe con los datos del callejero procesados.
-    Raises:
-        FileNotFoundError si el fichero csv con las direcciones no existe
-    """
-    pass
+    """Carga el callejero de Madrid, convierte las coordenadas a decimal
+    y devuelve un DataFrame procesado.
 
+    Returns:
+        DataFrame: dataframe con las columnas procesadas.
+    Raises:
+        FileNotFoundError: si el fichero CSV no existe.
+    """
+
+    fichero = "DireccionesVigentes_20251108.csv"
+
+    try:
+        df = pd.read_csv(fichero, encoding="latin1", sep=";")
+    except FileNotFoundError:
+        raise FileNotFoundError(f"El fichero '{fichero}' no existe en el directorio actual.")
+
+    columnas = ["VIA CLASE", "VIA PAR", "VIA NOMBRE", "NUMERO",
+                "LATITUD", "LONGITUD"]
+
+    df = df[columnas].copy()
+
+    df["LATITUD"]  = df["LATITUD"].apply(gms_a_decimal)
+    df["LONGITUD"] = df["LONGITUD"].apply(gms_a_decimal)
+
+    return df
 
 
 
