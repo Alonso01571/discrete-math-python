@@ -152,26 +152,26 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
 # ############## Parte 4 ##############
 
 
-# def carga_grafo() -> nx.MultiDiGraph:
-#     """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
-#     Args: None
-#     Returns:
-#         nx.MultiDiGraph: Quiver de las calles de Madrid.
-#     Raises:
-#         ServiceNotAvailableError: Si no es posible recuperar el grafo de OpenStreetMap.
-#     """
-#     pass
+def carga_grafo() -> nx.MultiDiGraph:
+    """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
+    Args: None
+    Returns:
+        nx.MultiDiGraph: Quiver de las calles de Madrid.
+    Raises:
+        ServiceNotAvailableError: Si no es posible recuperar el grafo de OpenStreetMap.
+    """
+    pass
 
 
-# def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
-#     """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
-#     Args:
-#         multidigrafo: multidigrafo de las calles de Madrid obtenido de OpenStreetMap.
-#     Returns:
-#         nx.DiGraph: Grafo dirigido y sin bucles asociado al multidigrafo dado.
-#     Raises: None
-#     """
-#     pass
+def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
+    """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
+    Args:
+        multidigrafo: multidigrafo de las calles de Madrid obtenido de OpenStreetMap.
+    Returns:
+        nx.DiGraph: Grafo dirigido y sin bucles asociado al multidigrafo dado.
+    Raises: None
+    """
+    pass
 
 if __name__ == "__main__":
     df = carga_callejero()
