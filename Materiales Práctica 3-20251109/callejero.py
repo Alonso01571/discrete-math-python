@@ -15,8 +15,8 @@ Librería con herramientas y clases auxiliares necesarias para la representació
 Complétese esta descripción según las funcionalidades agregadas por el grupo.
 """
 
-# import osmnx as ox
-# import networkx as nx
+import osmnx as ox
+import networkx as nx
 import pandas as pd
 import re
 from fuzzywuzzy import process
@@ -178,3 +178,8 @@ if __name__ == "__main__":
     direccion = "Calle de Roda de Bara, 1"
     latitud, longitud = busca_direccion(direccion, df)
     print(latitud, longitud)
+
+
+
+# conda create -n gps
+# conda activate gps
