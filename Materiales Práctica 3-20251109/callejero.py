@@ -20,6 +20,7 @@ import networkx as nx
 import pandas as pd
 import re
 from fuzzywuzzy import process
+import os
 
 from typing import Tuple
 
@@ -160,7 +161,22 @@ def carga_grafo() -> nx.MultiDiGraph:
     Raises:
         ServiceNotAvailableError: Si no es posible recuperar el grafo de OpenStreetMap.
     """
-    pass
+    fichero = "madrid.graphml"
+
+    if os.path.exists(fichero):
+        try:
+            return ox.load_graphml(fichero)
+        except:
+            raise ServiceNotAvailableError
+        
+    try:
+        G = ox.graph_from_place("Madrid, Spain", network_type="drive")
+    except:
+        raise ServiceNotAvailableError
+    
+    ox.save_graphml(G, fichero)
+    return G
+
 
 
 def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
@@ -174,12 +190,11 @@ def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
     pass
 
 if __name__ == "__main__":
-    df = carga_callejero()
-    direccion = "Calle de Roda de Bara, 1"
-    latitud, longitud = busca_direccion(direccion, df)
-    print(latitud, longitud)
+    G = carga_grafo()
+    ox.plot_graph(G, node_size=0, edge_linewidth=0.5)
 
 
 
 # conda create -n gps
 # conda activate gps
+# pip install -r requirements_gps.txt
