@@ -21,6 +21,7 @@ import pandas as pd
 import re
 from fuzzywuzzy import process
 import os
+import matplotlib.pyplot as plt
 
 from typing import Tuple
 
@@ -193,10 +194,30 @@ def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
         G.remove_edges_from(loops)
     return G
 
+def dibujar_grafo(G):
+    # Crear posiciones geográficas
+    pos = {n: (G.nodes[n]["x"], G.nodes[n]["y"]) for n in G.nodes}
+
+    print("Dibujando grafo procesado...")
+    plt.figure(figsize=(12, 12))
+    
+    nx.draw(
+        G,
+        pos=pos,
+        node_size=1,
+        width=0.2,
+        edge_color="gray",
+        arrows=False
+    )
+
+    plt.title("Grafo dirigido de las calles de Madrid (procesado)")
+    plt.show()
+
 if __name__ == "__main__":
     G = carga_grafo()
-    ox.plot_graph(G, node_size=0, edge_linewidth=0.5)
-
+    G = procesa_grafo(G)
+    # ox.plot_graph(G, node_size=0, edge_linewidth=0.5)
+    dibujar_grafo(G)
 
 
 # conda create -n gps
