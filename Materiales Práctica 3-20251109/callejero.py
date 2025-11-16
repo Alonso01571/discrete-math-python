@@ -21,6 +21,7 @@ import pandas as pd
 import re
 from fuzzywuzzy import process
 import os
+import matplotlib.pyplot as plt
 
 from typing import Tuple
 
@@ -194,11 +195,15 @@ def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
     return G
 
 if __name__ == "__main__":
-    G = carga_grafo()
-    ox.plot_graph(G, node_size=0, edge_linewidth=0.5)
+    multi = carga_grafo()
+    G = procesa_grafo(multi)
+    # ox.plot_graph(multi, node_size=0, edge_linewidth=0.5)
+    plot = plt.plot()
+    nx.draw(G)
+    plt.show()
 
 
 
-# conda create -n gps
+# conda create -n gps python=3.12
 # conda activate gps
 # pip install -r requirements_gps.txt
