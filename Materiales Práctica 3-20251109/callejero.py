@@ -187,7 +187,11 @@ def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
         nx.DiGraph: Grafo dirigido y sin bucles asociado al multidigrafo dado.
     Raises: None
     """
-    pass
+    G = ox.convert.to_digraph(multidigrafo)
+    loops = list(nx.selfloop_edges(G))
+    if loops:
+        G.remove_edges_from(loops)
+    return G
 
 if __name__ == "__main__":
     G = carga_grafo()
