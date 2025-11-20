@@ -207,7 +207,7 @@ def dibujar_grafo(G):
         node_size=1,
         width=0.2,
         edge_color="gray",
-        arrows=False
+        arrows = False
     )
 
     plt.title("Grafo dirigido de las calles de Madrid (procesado)")
