@@ -13,9 +13,10 @@ Descripción:
 Librería para el análisis de grafos pesados.
 """
 
-from typing import List,Tuple,Dict,Callable,Union
+from typing import List, Tuple, Dict, Callable, Union
 import networkx as nx
 import sys
+import numpy as np
 
 import heapq #Librería para la creación de colas de prioridad
 
@@ -35,7 +36,7 @@ camino=dijkstra(G,mi_peso,origen, destino)
 
 """
 
-def dijkstra(G:Union[nx.Graph, nx.DiGraph], peso:Union[Callable[[nx.Graph,object,object],float], Callable[[nx.DiGraph,object,object],float]], origen:object)-> Dict[object,object]:
+def dijkstra(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph, object, object], float], Callable[[nx.DiGraph, object, object], float]], origen: object) -> Dict[object, object]:
     """ Calcula un Árbol de Caminos Mínimos para el grafo pesado partiendo
     del vértice "origen" usando el algoritmo de Dijkstra. Calcula únicamente
     el árbol de la componente conexa que contiene a "origen".
@@ -51,10 +52,41 @@ def dijkstra(G:Union[nx.Graph, nx.DiGraph], peso:Union[Callable[[nx.Graph,object
         Si G.dijksra(1)={2:1, 3:2, 4:1} entonces 1 es padre de 2 y de 4 y 2 es padre de 3.
         En particular, un camino mínimo desde 1 hasta 3 sería 1->2->3.
     """
-    pass
+    try:
+        hash(origen)
+    except:
+        raise TypeError
+    
+    padre = {}
+    d = {}
+    visitado = {}
+
+    for v in G.nodes:
+        padre[v] = None
+        visitado[v] = False
+        d[v] = np.inf
+    
+    d[origen] = 0
+    Q = [(0, origen)]
+
+    while Q:
+        _, v = heapq.heappop(Q)
+        
+        if visitado[v] == False:
+            visitado[v] = True
+            
+            for x in G.neighbors(v):
+                w_vx = peso(G, v, x)
+                
+                if d[x] > d[v] + w_vx:
+                    d[x] = d[v] + w_vx
+                    padre[x] = v
+                    heapq.heappush(Q, (d[x], x))
+    
+    return padre
 
 
-def camino_minimo(G:Union[nx.Graph, nx.DiGraph], peso:Union[Callable[[nx.Graph,object,object],float], Callable[[nx.DiGraph,object,object],float]] ,origen:object,destino:object)->List[object]:
+def camino_minimo(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph, object, object], float], Callable[[nx.DiGraph, object, object], float]] ,origen: object, destino: object) ->  List[object]:
     """ Calcula el camino mínimo desde el vértice origen hasta el vértice
     destino utilizando el algoritmo de Dijkstra.
     
@@ -72,10 +104,25 @@ def camino_minimo(G:Union[nx.Graph, nx.DiGraph], peso:Union[Callable[[nx.Graph,o
     Raises:
         TypeError: Si origen o destino no son "hashable".
     """
-    pass
+    try:
+        hash(origen)
+        hash(destino)
+    except:
+        TypeError
+
+    padre = dijkstra(G, padre, origen)
+
+    camino = [destino]
+
+    puntero = destino
+    while puntero != origen:
+        puntero = padre[puntero]
+        camino.insert(0, puntero)
+
+    return camino
 
 
-def prim(G:nx.Graph, peso:Callable[[nx.Graph,object,object],float])-> Dict[object,object]:
+def prim(G: nx.Graph, peso:Callable[[nx.Graph, object, object], float])-> Dict[object, object]:
     """ Calcula un Árbol Abarcador Mínimo para el grafo pesado
     usando el algoritmo de Prim.
     
@@ -91,8 +138,36 @@ def prim(G:nx.Graph, peso:Callable[[nx.Graph,object,object],float])-> Dict[objec
             1 es una raíz (no tiene padre)
             1 es padre de 2 y de 4
             2 es padre de 3
-    """
-    pass
+    """    
+    padre = {}
+    coste_minimo = {}
+    en_Q = {}
+    Q = []
+
+    for v in G.nodes:
+        padre[v] = None
+        coste_minimo[v] = np.inf
+        heapq.heappush(Q, (coste_minimo[v], v))
+        en_Q[v] = True
+
+    raiz = list(G.nodes)[0]
+    coste_minimo[raiz] = 0
+    heapq.heappush(Q, (0, raiz))
+
+    while Q:
+        _, v = heapq.heappop(Q)
+        en_Q[v] = False
+        
+        for x in G.neighbors(v):
+            if en_Q[x] == True: 
+                w_vx = peso(G, v, x)
+            
+                if w_vx < coste_minimo[x]:
+                    coste_minimo[x] = w_vx
+                    padre[x] = v
+                    heapq.heappush(Q, (coste_minimo[x], x))
+
+    return padre
                 
 
 def kruskal(G:nx.Graph, peso:Callable[[nx.Graph,object,object],float])-> List[Tuple[object,object]]:
