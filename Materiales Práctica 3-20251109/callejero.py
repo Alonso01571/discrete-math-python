@@ -201,6 +201,7 @@ def dibujar_grafo(G):
     print("Dibujando grafo procesado...")
     plt.figure(figsize=(12, 12))
     
+<<<<<<< HEAD
     nx.draw(
         G,
         pos=pos,
@@ -209,6 +210,9 @@ def dibujar_grafo(G):
         edge_color="gray",
         arrows = False
     )
+=======
+    nx.draw(G, pos=pos, node_size=1, width=0.2, edge_color="gray", arrows=True)
+>>>>>>> d07b80e9bcf2bfa8223247725e063849195f692c
 
     plt.title("Grafo dirigido de las calles de Madrid (procesado)")
     plt.show()
@@ -220,6 +224,7 @@ if __name__ == "__main__":
     dibujar_grafo(G)
 
 
-# conda create -n gps
+
+# conda create -n gps python=3.12
 # conda activate gps
 # pip install -r requirements_gps.txt
