@@ -136,7 +136,7 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
         nombres = callejero["VIA_NOMBRE"].unique().tolist()
         nombre_aprox, score = process.extractOne(nombre, nombres)
 
-        if score < 75:
+        if score < 80:
             raise AdressNotFoundError
         
         fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre_aprox) & (callejero["NUMERO"] == numero)]
@@ -179,7 +179,6 @@ def carga_grafo() -> nx.MultiDiGraph:
     return G
 
 
-
 def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
     """ Función que recupera el quiver de calles de Madrid de OpenStreetMap.
     Args:
@@ -193,6 +192,7 @@ def procesa_grafo(multidigrafo:nx.MultiDiGraph) -> nx.DiGraph:
     if loops:
         G.remove_edges_from(loops)
     return G
+
 
 def dibujar_grafo(G):
     # Crear posiciones geográficas
@@ -216,6 +216,7 @@ def dibujar_grafo(G):
 
     plt.title("Grafo dirigido de las calles de Madrid (procesado)")
     plt.show()
+    
 
 if __name__ == "__main__":
     G = carga_grafo()
