@@ -45,7 +45,7 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
             try: 
                 lat, lon = ca.busca_direccion(direccion, callejero)
                 return direccion, lat, lon
-            except ca.AdressNotFoundError:
+            except (ca.AdressNotFoundError, ValueError):
                 print("La dirección no esta en la base de datos")
                 print(" Intente escribir una direccion con este formato: 'Nombre calle, número' ")
 
