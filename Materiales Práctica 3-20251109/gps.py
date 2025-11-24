@@ -166,11 +166,14 @@ def tipo_giro(b1, b2):
     elif giro < -30:
         return "gira a la izquierda"
     else:
-        return "continúa recto"
+        return "Continúa recto"
 
 def datos_arista(G, u, v):
     """Devuelve el diccionario de atributos de la arista u→v."""
-    return next(iter(G[u][v].values()))
+    if 0 in dict(G[u][v]).keys():
+        return dict(G[u][v])[0]
+    else:
+        return dict(G[u][v])
     
 def generar_instrucciones(G, camino):
     instrucciones = []
