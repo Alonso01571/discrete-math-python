@@ -166,7 +166,7 @@ def tipo_giro(b1, b2):
     elif giro < -30:
         return "gira a la izquierda"
     else:
-        return "continúa recto"
+        return "Continúa recto"
 
 def datos_arista(G, u, v):
     """Devuelve el diccionario de atributos de la arista u→v."""
