@@ -4,9 +4,8 @@ import networkx as nx
 import pandas as pd
 import callejero as ca
 import math
-
-
 from grafo_pesado import camino_minimo
+
 
 
 def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
@@ -66,12 +65,25 @@ def elegir_modo():
     print("1) Ruta más corta (metros)")
     print("2) Ruta más rápida (según velocidad de la vía)")
     print("3) Ruta más rápida optimizando semáforos (tiempo esperado)")
-
-    while True:
+    eligiendo = True
+    while eligiendo == True:
         modo = input("Introduce 1, 2 o 3: ").strip()
         if modo in ("1", "2", "3"):
-            return int(modo)
-        print("Opción no válida.\n")
+            modo_n =int(modo)
+            eligiendo = False
+        else:
+            print("Opción no válida.\n")
+
+    if modo_n == 1:
+        peso = peso_longitud
+    elif modo_n == 2:
+        peso = peso_tiempo
+    else:
+        peso = peso_tiempo_con_semaforos
+
+    return peso
+
+    
 
 
 
@@ -91,10 +103,8 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
 
     Se usará para camino mínimo con la función camino_minimo de grafo_pesado.
     """
-
-    datos = G[u][v]
-    return datos.get("length",1.0)
-
+    datos = datos_arista(G, u, v)
+    return datos.get("length", 1.0)
 
 def obtener_velocidad_maxima(datos):
     maxspeed = datos.get("maxspeed", None)
@@ -111,7 +121,7 @@ def obtener_velocidad_maxima(datos):
         return 30
     
 def peso_tiempo(G, u, v):
-    datos = next(iter(G[u][v].values()))
+    datos = datos_arista(G, u, v)
 
     L = datos.get("length", 1.0)
     vmax = obtener_velocidad_maxima(datos)
@@ -120,7 +130,7 @@ def peso_tiempo(G, u, v):
     return L / v_ms
 
 def peso_tiempo_con_semaforos(G, u, v):
-    datos = next(iter(G[u][v].values()))
+    datos = datos_arista(G, u, v)
 
     L = datos.get("length", 1.0)
     vmax = obtener_velocidad_maxima(datos)
@@ -134,7 +144,7 @@ def peso_tiempo_con_semaforos(G, u, v):
     return tiempo_base + retraso
 
 
-def angulo(G, u, v):
+def ang_norte(G, u, v):
     x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] #posiciones de abos nodos
     x2, y2 = G.nodes[v]["x"], G.nodes[v]["y"]
 
@@ -157,6 +167,82 @@ def tipo_giro(b1, b2):
         return "gira a la izquierda"
     else:
         return "continúa recto"
+
+def datos_arista(G, u, v):
+    """Devuelve el diccionario de atributos de la arista u→v."""
+    return next(iter(G[u][v].values()))
+    
+def generar_instrucciones(G, camino):
+    instrucciones = []
+    i = 0
+    bearing_anterior = None
+    nombre_calle = None
+
+    while i < len(camino) - 1:
+        u = camino[i]
+        v = camino[i+1]
+        datos = datos_arista(G, u, v)
+
+        # CASO 1: ROTONDA
+        # Sin este apartado las intrucciones repetirian giros innecesarios y daria indicaciones incorrectas
+
+        if datos.get("junction") == "roundabout":# Comprobamos si viene una rotonda
+            salida = 1
+            j = i + 1
+
+            # Avanzamos dentro de la rotonda hasta que salimos de esta
+            while j < len(camino) - 1:
+                u2 = camino[j]
+                v2 = camino[j+1]
+                datos2 = datos_arista(G, u2, v2)
+
+                if datos2.get("junction") == "roundabout":
+                    salida += 1
+                    j += 1
+                else:
+                    break
+
+            # guardamos el nombre de la salida
+            nombre_salida = datos2.get("name", "vía sin nombre")
+
+            instrucciones.append(f"Entra en la rotonda y toma la {salida}ª salida hacia {nombre_salida}.")
+
+            i = j
+        else:
+            # CASO 2: TRAMO NORMAL
+
+            nombre_calle_actual = datos.get("name", "vía sin nombre")
+            dist_actual = datos.get("length", 0)
+
+            # Caso de primer tramo:
+            if i == 0:
+                instrucciones.append(f"Comienza en {nombre_calle_actual} y sigue durante {dist_actual:.0f} m.")# Primer mensaje
+                AN_prev = ang_norte(G, u, v) # Guardar el angulo previo por primera vez
+                nombre_calle = nombre_calle_actual
+                i += 1
+            else:
+                # Calculamos el giro
+                AN_new = ang_norte(G, u, v)
+
+                nombre_calle_siguiente = nombre_calle_actual
+                dist_siguiente = dist_actual
+
+                # Si seguimos por la misma calle instruccion de continuar
+                if nombre_calle_siguiente == nombre_calle:
+                    instrucciones.append(f"Continúa por {nombre_calle} otros {dist_siguiente:.0f} m.")                    
+                    i += 1
+                else:
+                    # Si cambiamos de calle, indicamos el tipo de giro
+                    giro = tipo_giro(AN_prev, AN_new)
+                    instrucciones.append(f"{giro} y continúa por {nombre_calle_siguiente} durante {dist_siguiente:.0f} m.")
+                    AN_prev = AN_new
+                    nombre_calle = nombre_calle_siguiente
+                    i += 1
+
+    # Mensaje final
+    instrucciones.append("Has llegado a tu destino.")
+
+    return instrucciones
 
 
 
@@ -191,5 +277,20 @@ if __name__ == "__main__":
     print(f"  Nodo origen  : {nodo_origen}")
     print(f"Destino: {dir_destino}")
     print(f"  Nodo destino : {nodo_destino}")
+
+    peso = elegir_modo()
+
+    # Calculamos el camino mínimo
+    camino = camino_minimo(G, peso, nodo_origen, nodo_destino)
+
+    print("\nCamino encontrado:")
+    print(camino)
+
+    # Generamos las instrucciones
+    instrucciones = generar_instrucciones(G, camino)
+
+    print("\n=== INSTRUCCIONES ===")
+    for instr in instrucciones:
+        print("•", instr)
 
 
