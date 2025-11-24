@@ -3,6 +3,7 @@ import osmnx as ox
 import networkx as nx
 import pandas as pd
 import callejero as ca
+import math
 
 
 from grafo_pesado import camino_minimo
@@ -60,6 +61,30 @@ def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
 
     return nodo
 
+def elegir_modo():
+    print("\n=== Seleccione modo de ruta ===")
+    print("1) Ruta más corta (metros)")
+    print("2) Ruta más rápida (según velocidad de la vía)")
+    print("3) Ruta más rápida optimizando semáforos (tiempo esperado)")
+
+    while True:
+        modo = input("Introduce 1, 2 o 3: ").strip()
+        if modo in ("1", "2", "3"):
+            return int(modo)
+        print("Opción no válida.\n")
+
+
+
+
+
+
+
+
+
+
+
+
+
 def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     """
     Función de peso basada en la longitud de la arista.
@@ -69,6 +94,72 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
 
     datos = G[u][v]
     return datos.get("length",1.0)
+
+
+def obtener_velocidad_maxima(datos):
+    maxspeed = datos.get("maxspeed", None)
+
+    if maxspeed is None:
+        return 30  # km/h por defecto
+
+    if isinstance(maxspeed, list):
+        maxspeed = maxspeed[0]
+
+    try:
+        return float(maxspeed)
+    except:
+        return 30
+    
+def peso_tiempo(G, u, v):
+    datos = next(iter(G[u][v].values()))
+
+    L = datos.get("length", 1.0)
+    vmax = obtener_velocidad_maxima(datos)
+    v_ms = vmax * (1000 / 3600)
+
+    return L / v_ms
+
+def peso_tiempo_con_semaforos(G, u, v):
+    datos = next(iter(G[u][v].values()))
+
+    L = datos.get("length", 1.0)
+    vmax = obtener_velocidad_maxima(datos)
+    v_ms = vmax * (1000 / 3600)
+
+    tiempo_base = L / v_ms
+    
+    p = 0.8
+    retraso = p * 30    # tiempo esperado por cruce
+
+    return tiempo_base + retraso
+
+
+def angulo(G, u, v):
+    x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] #posiciones de abos nodos
+    x2, y2 = G.nodes[v]["x"], G.nodes[v]["y"]
+
+    ang = math.degrees(math.atan2(x2-x1, y2-y1)) #calculo el angulo entre 
+    if ang < 0: 
+        ang += 360
+    return ang
+
+def tipo_giro(b1, b2):
+    giro = b2 - b1
+
+    if giro > 180:
+        giro -= 360
+    if giro < -180:
+        giro += 360
+
+    if giro > 30:
+        return "gira a la derecha"
+    elif giro < -30:
+        return "gira a la izquierda"
+    else:
+        return "continúa recto"
+
+
+
 
 if __name__ == "__main__":
 
