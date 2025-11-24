@@ -76,7 +76,11 @@ def dijkstra(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph, obj
             visitado[v] = True
             
             for x in G.neighbors(v):
-                w_vx = peso(G, v, x)
+                try:
+                    w_vx = peso(G, v, x)
+                except KeyError:
+                    continue
+                
                 
                 if d[x] > d[v] + w_vx:
                     d[x] = d[v] + w_vx
