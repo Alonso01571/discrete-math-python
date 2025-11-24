@@ -5,6 +5,7 @@ import pandas as pd
 import callejero as ca
 import math
 from grafo_pesado import camino_minimo
+import matplotlib.pyplot as plt
 
 
 
@@ -84,18 +85,6 @@ def elegir_modo():
     return peso
 
     
-
-
-
-
-
-
-
-
-
-
-
-
 
 def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     """
@@ -247,7 +236,30 @@ def generar_instrucciones(G, camino):
 
     return instrucciones
 
+def dibujar_ruta(G, camino):
+    # Crear posiciones geográficas
+    pos = {n: (G.nodes[n]["x"], G.nodes[n]["y"]) for n in G.nodes}
 
+    print("Dibujando ruta sobre el grafo...")
+
+    plt.figure(figsize=(12, 12))
+
+    # Dibujar grafo base
+    nx.draw(G, pos=pos, node_size=1, width=0.2, edge_color="gray", arrows=True, alpha=0.6)
+
+    # Aristas de la ruta
+    edges_ruta = list(zip(camino[:-1], camino[1:]))
+
+    # Dibujar la ruta resaltada
+    nx.draw_networkx_edges(G, pos, edgelist=edges_ruta, width=3, edge_color="blue")
+
+    # Nodo origen (verde) y destino (rojo)
+    nx.draw_networkx_nodes(G, pos, nodelist=[camino[0]], node_color="green", node_size=80)
+    nx.draw_networkx_nodes(G, pos, nodelist=[camino[-1]], node_color="red", node_size=80)
+
+    plt.title("Ruta calculada sobre el grafo de Madrid")
+    plt.axis("equal")
+    plt.show()
 
 
 if __name__ == "__main__":
@@ -295,5 +307,9 @@ if __name__ == "__main__":
     print("\n=== INSTRUCCIONES ===")
     for instr in instrucciones:
         print("•", instr)
+
+    dibujar_ruta(G, camino)
+
+    
 
 
