@@ -93,6 +93,8 @@ def carga_callejero() -> pd.DataFrame:
 
     df = df[columnas].copy()
 
+    df["VIA_PAR"] = df["VIA_PAR"].fillna("")
+
     df["LATITUD"]  = df["LATITUD"].apply(gms_a_decimal)
     df["LONGITUD"] = df["LONGITUD"].apply(gms_a_decimal)
 
@@ -119,27 +121,40 @@ def busca_direccion(direccion:str, callejero:pd.DataFrame) -> Tuple[float,float]
     calle, numero = direccion.split(", ")
     numero = int(numero)
 
-    pattern = r"([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+) (de|del|de la|de los|de las) ([A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+)"
+    pattern = r"([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)( de| del| de la| de los| de las)?([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\-\s]+)"
 
     match = re.search(pattern, calle)
 
-    quitar_acentos = {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U"}
+    quitar_acentos = {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ü": "U"}
     tabla = str.maketrans(quitar_acentos)
 
     clase = match.group(1).upper()
-    par = match.group(2).upper()
-    nombre = match.group(3).upper().translate(tabla)
+    if match.group(2) is None:
+        par = ""
+    else:
+        par = match.group(2).strip().upper()
+    nombre = match.group(3).strip().upper().translate(tabla)
 
     fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre) & (callejero["NUMERO"] == numero)]
     
     if fila.empty:
-        nombres = callejero["VIA_NOMBRE"].unique().tolist()
-        nombre_aprox, score = process.extractOne(nombre, nombres)
+        clases = callejero["VIA_CLASE"].unique().tolist()
+        clase_aprox, score_clase = process.extractOne(clase, clases)
 
-        if score < 80:
+        if par == "":
+            par_aprox = ""
+            score_par = 100
+        else:
+            pares = callejero["VIA_PAR"].unique().tolist()
+            par_aprox, score_par = process.extractOne(par, pares)
+
+        nombres = callejero["VIA_NOMBRE"].unique().tolist()
+        nombre_aprox, score_nombre = process.extractOne(nombre, nombres)
+
+        if score_clase < 80 or score_par < 80 or score_nombre < 80:
             raise AdressNotFoundError
         
-        fila = callejero.loc[(callejero["VIA_CLASE"] == clase) & (callejero["VIA_PAR"] == par) & (callejero["VIA_NOMBRE"] == nombre_aprox) & (callejero["NUMERO"] == numero)]
+        fila = callejero.loc[(callejero["VIA_CLASE"] == clase_aprox) & (callejero["VIA_PAR"] == par_aprox) & (callejero["VIA_NOMBRE"] == nombre_aprox) & (callejero["NUMERO"] == numero)]
 
         if fila.empty:
             raise AdressNotFoundError

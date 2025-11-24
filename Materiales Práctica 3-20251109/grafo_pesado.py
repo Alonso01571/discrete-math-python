@@ -110,7 +110,7 @@ def camino_minimo(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph
     except:
         TypeError
 
-    padre = dijkstra(G, padre, origen)
+    padre = dijkstra(G, peso, origen)
 
     camino = [destino]
 

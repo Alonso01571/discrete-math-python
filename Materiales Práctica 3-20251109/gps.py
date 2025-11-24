@@ -1,14 +1,14 @@
 from typing import Tuple
 import osmnx as ox
 import networkx as nx
-
+import pandas as pd
 import callejero as ca
 
 
 from grafo_pesado import camino_minimo
 
 
-def cargar_datos_iniciales() -> tuple[nx.DiGraph, "pd.DataFrame"]:
+def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
     """
     Carga el callejero de Madrid y el grafo de calles (procesado).
 
