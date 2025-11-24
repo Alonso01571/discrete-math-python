@@ -186,4 +186,24 @@ def kruskal(G:nx.Graph, peso:Callable[[nx.Graph,object,object],float])-> List[Tu
         En el ejemplo anterior en que prim(G,peso)={1:None, 2:1, 3:2, 4:1} podríamos tener, por ejemplo,
         kruskal(G,peso)=[(1,2),(1,4),(3,2)]
     """
-    pass
+    L = list(G.edges())
+    L.sort(key=lambda edge: peso(G, edge[0], edge[1]) )
+
+    C = {}
+    for v in G.nodes():
+        C[v] = {v}
+
+    aristas_aam = []
+
+    while L:
+        u, v = L.pop(0)
+
+        if C[u] != C[v]:
+            aristas_aam.append((u, v))
+            C[u] = C[u] | C[v]
+
+            for w in C[u]:
+                C[w] = C[u]
+
+    return aristas_aam
+    
