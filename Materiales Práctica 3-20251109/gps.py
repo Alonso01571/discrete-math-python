@@ -163,9 +163,9 @@ def tipo_giro(b1, b2):
         giro += 360
 
     if giro > 30:
-        return "gira a la derecha"
+        return "Gira a la derecha"
     elif giro < -30:
-        return "gira a la izquierda"
+        return "Gira a la izquierda"
     else:
         return "Continúa recto"
     
@@ -181,8 +181,10 @@ def datos_arista(G, u, v):
 def generar_instrucciones(G, camino):
     instrucciones = []
     i = 0
-    bearing_anterior = None
+    AN_prev = None
     nombre_calle = None
+    dist_acum = 0 # Variable para acumular la distancia cuando se recorre la misma calle
+
 
     while i < len(camino) - 1:
         u = camino[i]
@@ -196,16 +198,22 @@ def generar_instrucciones(G, camino):
             salida = 1
             j = i + 1
 
+
+            # Imprimimos la distancia acumulada antes del cambio de calle simepre que sea necesario
+            if dist_acum > 0 and nombre_calle is not None:
+                instrucciones.append(f"Sigue por {nombre_calle} durante {dist_acum:.0f} m.")
+                dist_acum = 0
+
             # Avanzamos dentro de la rotonda hasta que salimos de esta
-            while j < len(camino) - 1:
+            while j < len(camino) - 1: # Compruebo desde el siguiente nodo hasta maximo el fin del camino
                 u2 = camino[j]
-                v2 = camino[j+1]
+                v2 = camino[j+1]    
                 datos2 = datos_arista(G, u2, v2)
 
                 if datos2.get("junction") == "roundabout":
                     salida += 1
                     j += 1
-                else:
+                else: # Si no estoy en la rotonda salgo del bucle
                     break
 
             # guardamos el nombre de la salida
@@ -219,31 +227,38 @@ def generar_instrucciones(G, camino):
 
             nombre_calle_actual = datos.get("name", "vía sin nombre")
             dist_actual = datos.get("length", 0)
+            AN_new = ang_norte(G, u, v)
 
             # Caso de primer tramo:
             if i == 0:
                 instrucciones.append(f"Comienza en {nombre_calle_actual} y sigue durante {dist_actual:.0f} m.")# Primer mensaje
-                AN_prev = ang_norte(G, u, v) # Guardar el angulo previo por primera vez
+                AN_prev = AN_new
                 nombre_calle = nombre_calle_actual
+                dist_acum = dist_actual
                 i += 1
             else:
-                # Calculamos el giro
-                AN_new = ang_norte(G, u, v)
 
-                nombre_calle_siguiente = nombre_calle_actual
-                dist_siguiente = dist_actual
-
-                # Si seguimos por la misma calle instruccion de continuar
-                if nombre_calle_siguiente == nombre_calle:
-                    instrucciones.append(f"Continúa por {nombre_calle} otros {dist_siguiente:.0f} m.")                    
+                # Si seguimos por la misma calle acumulamos distancia
+                if nombre_calle_actual == nombre_calle:
+                    dist_acum += dist_actual
+                    # instrucciones.append(f"Continúa por {nombre_calle} otros {dist_siguiente:.0f} m.")                    
                     i += 1
-                else:
+                else:   
                     # Si cambiamos de calle, indicamos el tipo de giro
+                    if dist_acum > 0:
+                        instrucciones.append(f"Sigue por {nombre_calle} durante {dist_acum:.0f} m.")
                     giro = tipo_giro(AN_prev, AN_new)
-                    instrucciones.append(f"{giro} y continúa por {nombre_calle_siguiente} durante {dist_siguiente:.0f} m.")
+                    if len(giro.split()) == 2:
+                        instrucciones.append(f"{giro} por {nombre_calle_actual} ")
+                    else: 
+                        instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
                     AN_prev = AN_new
-                    nombre_calle = nombre_calle_siguiente
+                    nombre_calle = nombre_calle_actual
+                    dist_acum = dist_actual
                     i += 1
+    # Imprimimos la distancia acumulada si es necesario
+    if dist_acum > 0:
+        instrucciones.append(f"Sigue por {nombre_calle} durante {dist_acum:.0f} m.")
 
     # Mensaje final
     instrucciones.append("Has llegado a tu destino.")
