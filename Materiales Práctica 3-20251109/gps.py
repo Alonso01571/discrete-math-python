@@ -28,6 +28,7 @@ def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
 
     return G, callejero
 
+
 def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]:
     """
     Pide al usuario una dirección, intenta localizarla en el callejero
@@ -36,9 +37,8 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
     El formato esperado es: 'Calle de Nombre, número'
     Ejemplo: 'Calle de Alberto Aguilera, 23'
     """
-
     while True:
-        direccion = input(mensaje).strip()
+        direccion = input(mensaje)
         if not direccion:
             print("la direccion no puede estar vacia")
             pass
@@ -50,6 +50,7 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
                 print("La dirección no esta en la base de datos")
                 print(" Intente escribir una direccion con este formato: 'Nombre calle, número' ")
 
+
 def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
     """
     Devuelve el identificador del nodo del grafo G más cercano
@@ -60,6 +61,7 @@ def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
     nodo = ox.distance.nearest_nodes(G, lon, lat)
 
     return nodo
+
 
 def elegir_modo():
     print("\n=== Seleccione modo de ruta ===")
@@ -83,7 +85,6 @@ def elegir_modo():
         peso = peso_tiempo_con_semaforos
 
     return peso
-
     
 
 def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
@@ -99,15 +100,25 @@ def obtener_velocidad_maxima(datos):
     maxspeed = datos.get("maxspeed", None)
 
     if maxspeed is None:
-        return 30  # km/h por defecto
+        tipo_via = datos.get("highway", None)
+        if tipo_via == "living_street":
+            return 20
+        elif tipo_via == "residential":
+            return 30
+        elif tipo_via in ["primary_link", "unclassified", "secondary_link", "trunk_link"]:
+            return 40
+        elif tipo_via in ["trunk", "primary", "secondary", "tertiary", "tertiary_link", "busway"]:
+            return 50
+        elif tipo_via == "motorway_link":
+            return 70
+        elif tipo_via == "motorway":
+            return 100
+        else:
+            return 50
 
-    if isinstance(maxspeed, list):
-        maxspeed = maxspeed[0]
+    if type(maxspeed) == list:
+        return min([int(i) for i in maxspeed])
 
-    try:
-        return float(maxspeed)
-    except:
-        return 30
     
 def peso_tiempo(G, u, v):
     datos = datos_arista(G, u, v)
@@ -142,6 +153,7 @@ def ang_norte(G, u, v):
         ang += 360
     return ang
 
+
 def tipo_giro(b1, b2):
     giro = b2 - b1
 
@@ -156,6 +168,7 @@ def tipo_giro(b1, b2):
         return "Gira a la izquierda"
     else:
         return "Continúa recto"
+    
 
 def datos_arista(G, u, v):
     """Devuelve el diccionario de atributos de la arista u→v."""
@@ -163,6 +176,7 @@ def datos_arista(G, u, v):
         return dict(G[u][v])[0]
     else:
         return dict(G[u][v])
+    
     
 def generar_instrucciones(G, camino):
     instrucciones = []
@@ -271,6 +285,7 @@ def generar_instrucciones(G, camino):
     instrucciones.append("Has llegado a tu destino.")
 
     return instrucciones
+
 
 def dibujar_ruta(G, camino):
     # Crear posiciones geográficas
