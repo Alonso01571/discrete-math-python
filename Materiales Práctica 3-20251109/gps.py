@@ -40,8 +40,7 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
     while True:
         direccion = input(mensaje)
         if not direccion:
-            print("la direccion no puede estar vacia")
-            pass
+            return None, None, None
         else:
             try: 
                 lat, lon = busca_direccion(direccion, callejero)
@@ -306,44 +305,42 @@ if __name__ == "__main__":
     except ServiceNotAvailableError:
         print("No es posible obtener el grafo de calles en este momento.")
         exit
-    
-    print("\nUbicación actual:")
-    print("Formato: Nombre calle, número")
-    dir_origen, lat_o, lon_o = pedir_direccion_usuario(callejero,"Origen -> ")
+
+    while True:
+
+        print("\nUbicación actual:")
+        print("Formato: Nombre calle, número")
+        dir_origen, lat_o, lon_o = pedir_direccion_usuario(callejero,"Origen -> ")
 
 
-    print("\nDestino")
-    print("Formato: Nombre calle, número")
-    dir_destino, lat_d, lon_d = pedir_direccion_usuario(callejero, "Destino -> ")
+        print("\nDestino")
+        print("Formato: Nombre calle, número")
+        dir_destino, lat_d, lon_d = pedir_direccion_usuario(callejero, "Destino -> ")
+        if dir_destino == None:
+            print("Destino vacío. Terminando programa...")
+            break
 
-    nodo_origen = nodo_cercano(G, lat_o, lon_o)
-    nodo_destino = nodo_cercano(G, lat_d, lon_d)
+        nodo_origen = nodo_cercano(G, lat_o, lon_o)
+        nodo_destino = nodo_cercano(G, lat_d, lon_d)
 
-    
-    # Solo para ver, quietar para version final
-    print("\n=== Resumen de selección ===")
-    print(f"Origen : {dir_origen}")
-    print(f"  Nodo origen  : {nodo_origen}")
-    print(f"Destino: {dir_destino}")
-    print(f"  Nodo destino : {nodo_destino}")
+        
+        peso = elegir_modo()
 
-    peso = elegir_modo()
+        # Calculamos el camino mínimo
+        camino = camino_minimo(G, peso, nodo_origen, nodo_destino)
 
-    # Calculamos el camino mínimo
-    camino = camino_minimo(G, peso, nodo_origen, nodo_destino)
+        print("\nCamino encontrado:")
+        print(camino)
 
-    print("\nCamino encontrado:")
-    print(camino)
+        # Generamos las instrucciones
+        instrucciones = generar_instrucciones(G, camino)
 
-    # Generamos las instrucciones
-    instrucciones = generar_instrucciones(G, camino)
+        print("\nINSTRUCCIONES")
+        for instr in instrucciones:
+            print("•", instr)
 
-    print("\n=== INSTRUCCIONES ===")
-    for instr in instrucciones:
-        print("•", instr)
+        dibujar_ruta(G, camino)
 
-    dibujar_ruta(G, camino)
-
-    
+        
 
 
