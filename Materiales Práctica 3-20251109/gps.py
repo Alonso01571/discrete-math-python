@@ -189,7 +189,7 @@ def generar_instrucciones(G, camino):
         # CASO 1: ROTONDA
         # Sin este apartado las intrucciones repetirian giros innecesarios y daria indicaciones incorrectas
 
-        if datos.get("junction") in ["roundabout", "circular"]:# Comprobamos si viene una rotonda
+        if datos.get("junction") == "roundabout":# Comprobamos si viene una rotonda
             salida = 1
             j = i + 1
 
@@ -205,7 +205,7 @@ def generar_instrucciones(G, camino):
                 v2 = camino[j+1]    
                 datos2 = datos_arista(G, u2, v2)
 
-                if datos2.get("junction") in ["roundabout", "circular"]:
+                if datos2.get("junction") == "roundabout":
                     salida += 1
                     j += 1
                 else: # Si no estoy en la rotonda salgo del bucle
@@ -242,32 +242,11 @@ def generar_instrucciones(G, camino):
                     # Si cambiamos de calle, indicamos el tipo de giro
                     if dist_acum > 0:
                         instrucciones.append(f"Sigue por {nombre_calle} durante {dist_acum:.0f} m.")
-
-                    sucesores = list(G.successors(u))
-                    if len(sucesores) >= 3:
-                        # calculamos ángulo de cada salida
-                        angulos = []
-                        for s in sucesores:
-                            AN_s = ang_norte(G, u, s)
-                            angulos.append((AN_s, s))
-
-                        # ordenar por ángulo
-                        angulos.sort(key=lambda x: x[0])
-
-                        # decidir cuál es la salida REAL
-                        salida_real = 1
-                        for ang, nodo_destino in angulos:
-                            if nodo_destino == v:
-                                break
-                            salida_real += 1
-
-                        instrucciones.append(f"Toma la {salida_real}ª salida hacia {nombre_calle_actual}.")
-                    else:
-                        giro = tipo_giro(AN_prev, AN_new)
-                        if len(giro.split()) == 2:
-                            instrucciones.append(f"{giro} por {nombre_calle_actual} ")
-                        else: 
-                            instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
+                    giro = tipo_giro(AN_prev, AN_new)
+                    if len(giro.split()) == 2:
+                        instrucciones.append(f"{giro} por {nombre_calle_actual} ")
+                    else: 
+                        instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
                     AN_prev = AN_new
                     nombre_calle = nombre_calle_actual
                     dist_acum = dist_actual
