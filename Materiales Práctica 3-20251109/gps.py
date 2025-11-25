@@ -2,7 +2,7 @@ from typing import Tuple
 import osmnx as ox
 import networkx as nx
 import pandas as pd
-import callejero as ca
+from callejero import *
 import math
 from grafo_pesado import camino_minimo
 import matplotlib.pyplot as plt
@@ -21,10 +21,10 @@ def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
     """
 
     print("cargando callejero de Madrid")
-    callejero = ca.carga_callejero()
+    callejero = carga_callejero()
 
-    multiG = ca.carga_grafo()
-    G = ca.procesa_grafo(multiG)
+    multiG = carga_grafo()
+    G = procesa_grafo(multiG)
 
     return G, callejero
 
@@ -44,9 +44,9 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
             pass
         else:
             try: 
-                lat, lon = ca.busca_direccion(direccion, callejero)
+                lat, lon = busca_direccion(direccion, callejero)
                 return direccion, lat, lon
-            except (ca.AdressNotFoundError, ValueError):
+            except (AdressNotFoundError, ValueError):
                 print("La dirección no esta en la base de datos")
                 print(" Intente escribir una direccion con este formato: 'Nombre calle, número' ")
 
@@ -101,23 +101,25 @@ def obtener_velocidad_maxima(datos):
 
     if maxspeed is None:
         tipo_via = datos.get("highway", None)
-        if tipo_via == "living_street":
-            return 20
-        elif tipo_via == "residential":
-            return 30
-        elif tipo_via in ["primary_link", "unclassified", "secondary_link", "trunk_link"]:
-            return 40
-        elif tipo_via in ["trunk", "primary", "secondary", "tertiary", "tertiary_link", "busway"]:
-            return 50
-        elif tipo_via == "motorway_link":
-            return 70
-        elif tipo_via == "motorway":
-            return 100
-        else:
-            return 50
+        return int(MAX_SPEEDS[tipo_via])
 
     if type(maxspeed) == list:
         return min([int(i) for i in maxspeed])
+    
+    # if tipo_via == "living_street":
+        #     return 20
+        # elif tipo_via == "residential":
+        #     return 30
+        # elif tipo_via in ["primary_link", "unclassified", "secondary_link", "trunk_link"]:
+        #     return 40
+        # elif tipo_via in ["trunk", "primary", "secondary", "tertiary", "tertiary_link", "busway"]:
+        #     return 50
+        # elif tipo_via == "motorway_link":
+        #     return 70
+        # elif tipo_via == "motorway":
+        #     return 100
+        # else:
+        #     return 50
 
     
 def peso_tiempo(G, u, v):
@@ -299,7 +301,7 @@ if __name__ == "__main__":
     except FileNotFoundError as e:
         print(f"Error al cargar el callejero: {e}")
         exit 
-    except ca.ServiceNotAvailableError:
+    except ServiceNotAvailableError:
         print("No es posible obtener el grafo de calles en este momento.")
         exit
     
