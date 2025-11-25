@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 
 
 
+# SECCIÓN 1 — Carga de datos iniciales
+
 def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
     """
     Carga el callejero de Madrid y el grafo de calles (procesado).
@@ -28,6 +30,7 @@ def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
 
     return G, callejero
 
+# SECCIÓN 2 — Entradas del usuario (direcciones) y procesamiento
 
 def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]:
     """
@@ -61,6 +64,7 @@ def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
 
     return nodo
 
+# SECCIÓN 3 — Selección de modo y funciones de peso
 
 def elegir_modo():
     print("\n=== Seleccione modo de ruta ===")
@@ -93,35 +97,7 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     Se usará para camino mínimo con la función camino_minimo de grafo_pesado.
     """
     datos = datos_arista(G, u, v)
-    return datos.get("length", 1.0)
-
-def obtener_velocidad_maxima(datos):
-    maxspeed = datos.get("maxspeed", None)
-
-    if maxspeed is None:
-        tipo_via = datos.get("highway", None)
-        return int(MAX_SPEEDS[tipo_via])
-
-    if type(maxspeed) == list:
-        return min([int(i) for i in maxspeed])
-    
-    return 50
-    
-    # if tipo_via == "living_street":
-        #     return 20
-        # elif tipo_via == "residential":
-        #     return 30
-        # elif tipo_via in ["primary_link", "unclassified", "secondary_link", "trunk_link"]:
-        #     return 40
-        # elif tipo_via in ["trunk", "primary", "secondary", "tertiary", "tertiary_link", "busway"]:
-        #     return 50
-        # elif tipo_via == "motorway_link":
-        #     return 70
-        # elif tipo_via == "motorway":
-        #     return 100
-        # else:
-        #     return 50
-
+    return datos.get("length", 10**10) # Si no hay longitud devuele un numero enorme para evitar esa calle
     
 def peso_tiempo(G, u, v):
     datos = datos_arista(G, u, v)
@@ -146,6 +122,20 @@ def peso_tiempo_con_semaforos(G, u, v):
 
     return tiempo_base + retraso
 
+
+def obtener_velocidad_maxima(datos):
+    maxspeed = datos.get("maxspeed", None)
+
+    if maxspeed is None:
+        tipo_via = datos.get("highway", None)
+        return int(MAX_SPEEDS[tipo_via])
+
+    if type(maxspeed) == list:
+        return min([int(i) for i in maxspeed])
+    
+    return 50
+
+# SECCIÓN 4 — Cálculo de ángulos y giros
 
 def ang_norte(G, u, v):
     x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] #posiciones de abos nodos
@@ -172,6 +162,7 @@ def tipo_giro(b1, b2):
     else:
         return "Continúa recto"
     
+# SECCIÓN Intermedia — Lectura de aristas
 
 def datos_arista(G, u, v):
     """Devuelve el diccionario de atributos de la arista u→v."""
@@ -180,7 +171,8 @@ def datos_arista(G, u, v):
     else:
         return dict(G[u][v])
     
-    
+# SECCIÓN 5 — Generación de instrucciones paso a paso
+
 def generar_instrucciones(G, camino):
     instrucciones = []
     i = 0
@@ -289,6 +281,7 @@ def generar_instrucciones(G, camino):
 
     return instrucciones
 
+# SECCIÓN 6 — Trazado de la ruta sobre el grafo
 
 def dibujar_ruta(G, camino):
     # Crear posiciones geográficas
