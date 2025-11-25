@@ -106,6 +106,8 @@ def obtener_velocidad_maxima(datos):
     if type(maxspeed) == list:
         return min([int(i) for i in maxspeed])
     
+    return 50
+    
     # if tipo_via == "living_street":
         #     return 20
         # elif tipo_via == "residential":
