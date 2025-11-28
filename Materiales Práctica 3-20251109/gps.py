@@ -22,13 +22,15 @@ def cargar_datos_iniciales() -> tuple[nx.DiGraph, pd.DataFrame]:
         ServiceNotAvailableError: si no se puede obtener el grafo de OSM.
         FileNotFoundError: si no se encuentra el fichero de direcciones.
     """
-
+    # Cargamso el DataFrame de callejero
     print("cargando callejero de Madrid")
     callejero = carga_callejero()
 
+    # Cargamos el grafo de OSM y lo procesamos para quitarle los loops
     multiG = carga_grafo()
     G = procesa_grafo(multiG)
 
+    # Devolvemos ambos, el df y el grafo de OSM
     return G, callejero
 
 # SECCIÓN 2 — Entradas del usuario (direcciones) y procesamiento
@@ -51,10 +53,14 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
         ValueError: si la dirección tiene un formato incorrecto.
     """
     while True:
+        # Pedimos la direccion hasta que el formato sea el correcto
         direccion = input(mensaje)
+        # Si no pone ninguna direccion devolvemos una tupla de None para la seccion de parar si no escribe ninguna direccion
         if not direccion:
             return None, None, None
+        # Si escribe una direccion
         else:
+            # Probamos buscar la longitud y latitud de esa calle y si no existe esa calle, devolvemos un mensaje y volvemos a pedir la direccion
             try: 
                 lat, lon = busca_direccion(direccion, callejero)
                 return direccion, lat, lon
@@ -98,20 +104,23 @@ def elegir_modo():
     Raises:
         None
     """
-
+    # Imprimimos para que el usuario vea las opciones
     print("\n=== Seleccione modo de ruta ===")
     print("1) Ruta más corta (metros)")
     print("2) Ruta más rápida (según velocidad de la vía)")
     print("3) Ruta más rápida optimizando semáforos (tiempo esperado)")
     eligiendo = True
+    # Mientras se sigua eligiendo
     while eligiendo == True:
+        # Usuario elige un modo y si no es uno correcto se vuelve a pedir y pasa un mensaje
         modo = input("Introduce 1, 2 o 3: ").strip()
         if modo in ("1", "2", "3"):
-            modo_n =int(modo)
+            modo_n = int(modo)
             eligiendo = False
         else:
             print("Opción no válida.\n")
 
+    # Para cada opcion le asigna una funcion de peso para usar mas tarde
     if modo_n == 1:
         peso = peso_longitud
     elif modo_n == 2:
@@ -164,9 +173,12 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     Raises:
         None
     """
+    # Cogemos diccionario que describe la arista
     datos = datos_arista(G, u, v)
-    
-    return datos.get("length", 1e6) # Si no hay longitud devuele un numero enorme para evitar esa calle
+
+    # Si no hay longitud calculamos con haversine
+    return datos.get("length", haversine(G.nodes[u]["y"], G.nodes[u]["x"], G.nodes[v]["y"], G.nodes[v]["x"]))
+
     
 def peso_tiempo(G, u, v):
     """ 
@@ -183,7 +195,7 @@ def peso_tiempo(G, u, v):
     """
     datos = datos_arista(G, u, v)
 
-    L = datos.get("length", 1e6)
+    L = datos.get("length", G.nodes[u]["y"], G.nodes[u]["x"], G.nodes[v]["y"], G.nodes[v]["x"])
     vmax = obtener_velocidad_maxima(datos)
     v_ms = vmax * (1000 / 3600)
 
@@ -204,7 +216,7 @@ def peso_tiempo_con_semaforos(G, u, v):
     """
     datos = datos_arista(G, u, v)
 
-    L = datos.get("length", 1e6)
+    L = datos.get("length", G.nodes[u]["y"], G.nodes[u]["x"], G.nodes[v]["y"], G.nodes[v]["x"])
     vmax = obtener_velocidad_maxima(datos)
     v_ms = vmax * (1000 / 3600)
 
