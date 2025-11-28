@@ -200,12 +200,12 @@ def obtener_velocidad_maxima(datos):
 
     if maxspeed is None:
         tipo_via = datos.get("highway", None)
-        return int(MAX_SPEEDS[tipo_via])
+        return int(MAX_SPEEDS.get(tipo_via, 50))
 
-    if type(maxspeed) == list:
+    if isinstance(maxspeed, list):
         return min([int(i) for i in maxspeed])
     
-    return 50
+    return int(maxspeed)
 
 # SECCIÓN 4 — Cálculo de ángulos y giros
 
