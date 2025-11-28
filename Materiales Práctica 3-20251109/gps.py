@@ -40,6 +40,15 @@ def pedir_direccion_usuario(callejero, mensaje: str) -> tuple[str, float, float]
 
     El formato esperado es: 'Calle de Nombre, número'
     Ejemplo: 'Calle de Alberto Aguilera, 23'
+
+    Args:
+        callejero: DataFrame con el callejero de Madrid.
+        mensaje: texto a mostrar al pedir la dirección.
+    Returns:
+        (direccion, latitud, longitud) o (None, None, None) si la entrada es vacía.
+    Raises:
+        AdressNotFoundError: si la dirección no se encuentra en el callejero.
+        ValueError: si la dirección tiene un formato incorrecto.
     """
     while True:
         direccion = input(mensaje)
@@ -59,7 +68,15 @@ def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
     Devuelve el identificador del nodo del grafo G más cercano
     a las coordenadas (lat, lon).
 
-    OSMnx espera (x, y) = (longitud, latitud).
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        lat (float): Latitud de la ubicación.
+        lon (float): Longitud de la ubicación.
+    Returns:
+        int: ID del nodo más cercano.
+    Raises:
+        Exception: si no se puede encontrar un nodo cercano, OSmnx lanza una excepción.
+
     """
     nodo = ox.distance.nearest_nodes(G, lon, lat)
 
@@ -68,6 +85,20 @@ def nodo_cercano(G: nx.DiGraph, lat: float, lon: float) -> int:
 # SECCIÓN 3 — Selección de modo y funciones de peso
 
 def elegir_modo():
+    """
+    Interfaz de usuario para seleccionear el modo de calculo de la ruta
+
+    Opciones:
+    1) Ruta más corta 
+    2) Ruta más rápida 
+    3) Ruta más rápida optimizando semáforos
+
+    Returns:
+        function: función de peso seleccionada
+    Raises:
+        None
+    """
+
     print("\n=== Seleccione modo de ruta ===")
     print("1) Ruta más corta (metros)")
     print("2) Ruta más rápida (según velocidad de la vía)")
@@ -124,13 +155,32 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     """
     Función de peso basada en la longitud de la arista.
 
-    Se usará para camino mínimo con la función camino_minimo de grafo_pesado.
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        u (object): Nodo origen.
+        v (object): Nodo destino.
+    Returns:
+        float: Longitud de la arista u→v en metros.
+    Raises:
+        None
     """
     datos = datos_arista(G, u, v)
     
     return datos.get("length", 1e6) # Si no hay longitud devuele un numero enorme para evitar esa calle
     
 def peso_tiempo(G, u, v):
+    """ 
+    Funcion de peso basada en el tiempo estimado de recorrido de la arista u→v.
+    
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        u (object): Nodo origen.
+        v (object): Nodo destino.
+    Returns:
+        float: Tiempo estimado en segundos.
+    Raises:
+        None
+    """
     datos = datos_arista(G, u, v)
 
     L = datos.get("length", 1e6)
@@ -140,6 +190,18 @@ def peso_tiempo(G, u, v):
     return L / v_ms
 
 def peso_tiempo_con_semaforos(G, u, v):
+    """
+    Igual que peso_tiempo, pero añadiendo un retraso esperado por semáforos.
+
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        u (object): Nodo origen.
+        v (object): Nodo destino.
+    Returns:
+        float: Tiempo estimado en segundos.
+    Raises:
+        None
+    """
     datos = datos_arista(G, u, v)
 
     L = datos.get("length", 1e6)
@@ -158,6 +220,16 @@ def peso_tiempo_con_semaforos(G, u, v):
 
 
 def obtener_velocidad_maxima(datos):
+    """
+    Obtiene la velocidad maxima en km/h de una arista
+
+    Args:
+        datos (dict): diccionario de atributos de la arista.
+    Returns:
+        int: velocidad máxima en km/h.
+    Raises:
+        None
+    """
     maxspeed = datos.get("maxspeed", None)
 
     if maxspeed is None:
@@ -172,6 +244,17 @@ def obtener_velocidad_maxima(datos):
 # SECCIÓN 4 — Cálculo de ángulos y giros
 
 def ang_norte(G, u, v):
+    """Calcula el ángulo entre la arista u→v y el norte geográfico.
+    
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        u (object): Nodo origen.
+        v (object): Nodo destino.
+    Returns:
+        float: Ángulo en grados.
+    Raises:
+        None
+        """
     x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] #posiciones de abos nodos
     x2, y2 = G.nodes[v]["x"], G.nodes[v]["y"]
 
@@ -182,6 +265,18 @@ def ang_norte(G, u, v):
 
 
 def tipo_giro(b1, b2):
+    """
+    Calcula el tipo de giro entre dos ángulos dados.
+    
+    Args:
+        b1 (float): ángulo inicial en grados.
+        b2 (float): ángulo final en grados.
+    Returns:
+        str: tipo de giro ("Gira a la derecha", "Gira a la izquierda", "Continúa recto").
+    Raises:
+        None
+    """
+    
     giro = b2 - b1
 
     if giro > 180:
@@ -199,7 +294,18 @@ def tipo_giro(b1, b2):
 # SECCIÓN Intermedia — Lectura de aristas
 
 def datos_arista(G, u, v):
-    """Devuelve el diccionario de atributos de la arista u→v."""
+    """
+    Devuelve el diccionario de atributos de la arista u→v.
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        u (object): Nodo origen.
+        v (object): Nodo destino.  
+    Returns:
+        dict: Diccionario de atributos de la arista.
+    Raises:
+        None
+    
+    """
     if 0 in dict(G[u][v]).keys():
         return dict(G[u][v])[0]
     else:
@@ -208,6 +314,17 @@ def datos_arista(G, u, v):
 # SECCIÓN 5 — Generación de instrucciones paso a paso
 
 def generar_instrucciones(G, camino):
+    """
+    Genera una lista de instrucciones paso a paso para el camino dado.
+    Se consideran tramos normales, rotondas y cruces multiples. 
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        camino (list): Lista de nodos que forman el camino. 
+    Returns:
+        list: Lista de instrucciones en formato texto, ejemplo: Gira a la derecha en Calle X.
+    Raises:
+        None
+    """
     instrucciones = []
     i = 0
     AN_prev = None
@@ -318,6 +435,17 @@ def generar_instrucciones(G, camino):
 # SECCIÓN 6 — Trazado de la ruta sobre el grafo
 
 def dibujar_ruta(G, camino):
+    """
+    Dibuja la ruta sobre el grafo G usando matplotlib.
+
+    Args:
+        G (nx.DiGraph): Grafo de calles.
+        camino (list): Lista de nodos que forman el camino.
+    Returns: 
+        None
+    Raises:
+        None
+    """
     # Crear posiciones geográficas
     pos = {n: (G.nodes[n]["x"], G.nodes[n]["y"]) for n in G.nodes}
 
