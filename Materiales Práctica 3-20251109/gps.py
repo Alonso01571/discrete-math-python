@@ -124,7 +124,7 @@ def elegir_modo():
 
 def haversine(lat1: np.float64, lon1:np.float64, lat2:np.float64, lon2:np.float64) -> np.float64:
     """
-    Method to compute the haversite distance between 2 pair of coordinates
+    Metodo para pasar un par de coordenadas de latitud y longitud a distancia en metros
 
     Args:
         lat1: pimera latitude
@@ -147,7 +147,7 @@ def haversine(lat1: np.float64, lon1:np.float64, lat2:np.float64, lon2:np.float6
     rad = 6371
     c = 2 * np.arcsin(np.sqrt(a))
 
-    # Retornamos distancia en m
+    # Devolvemos la distancia en m
     return (rad * c) * 1000
     
 
