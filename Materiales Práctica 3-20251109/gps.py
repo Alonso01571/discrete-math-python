@@ -184,8 +184,8 @@ def peso_tiempo(G, u, v):
     datos = datos_arista(G, u, v)
 
     L = datos.get("length", 1e6)
-    vmax = obtener_velocidad_maxima(datos)
-    v_ms = vmax * (1000 / 3600)
+    vmax = obtener_velocidad_maxima(datos) # Obtengo la velocidad maxima en km/h
+    v_ms = vmax * (1000 / 3600) # Paso a m/s
 
     return L / v_ms
 
@@ -208,13 +208,13 @@ def peso_tiempo_con_semaforos(G, u, v):
     vmax = obtener_velocidad_maxima(datos)
     v_ms = vmax * (1000 / 3600)
 
-    tiempo_base = L / v_ms
+    tiempo_base = L / v_ms # Hasta aquí igual que peso_tiempo
 
     sucesores = list(G.successors(v))
     retraso = 0
-    if len(sucesores) >=2:
+    if len(sucesores) >=2: # Si hay al menos dos salidas desde el nodo destino, hay semáforo
         p = 0.8
-        retraso = p * 30    # tiempo esperado por cruce
+        retraso = p * 30 # tiempo esperado por cruce
 
     return tiempo_base + retraso
 
@@ -232,14 +232,14 @@ def obtener_velocidad_maxima(datos):
     """
     maxspeed = datos.get("maxspeed", None)
 
-    if maxspeed is None:
+    if maxspeed is None: # Si no hay dato de velocidad, asignamos segun tipo de via
         tipo_via = datos.get("highway", None)
         return int(MAX_SPEEDS[tipo_via])
 
-    if type(maxspeed) == list:
+    if type(maxspeed) == list: # Si hay varios valores, cogemos el menor
         return min([int(i) for i in maxspeed])
     
-    return 50
+    return maxspeed
 
 # SECCIÓN 4 — Cálculo de ángulos y giros
 
@@ -255,10 +255,10 @@ def ang_norte(G, u, v):
     Raises:
         None
         """
-    x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] #posiciones de abos nodos
+    x1, y1 = G.nodes[u]["x"], G.nodes[u]["y"] # posiciones de ambos nodos
     x2, y2 = G.nodes[v]["x"], G.nodes[v]["y"]
 
-    ang = math.degrees(math.atan2(x2-x1, y2-y1)) #calculo el angulo entre 
+    ang = math.degrees(math.atan2(x2-x1, y2-y1)) # calculo el angulo entre la arista y el norte geografico
     if ang < 0: 
         ang += 360
     return ang
@@ -277,13 +277,14 @@ def tipo_giro(b1, b2):
         None
     """
     
-    giro = b2 - b1
+    giro = b2 - b1 #calculo el giro necesario
 
-    if giro > 180:
+    if giro > 180: # normalizo el giro al rango [-180,180]
         giro -= 360
     if giro < -180:
         giro += 360
 
+    # logica para determinar el tipo de giro
     if giro > 30:
         return "Gira a la derecha"
     elif giro < -30:
@@ -306,7 +307,7 @@ def datos_arista(G, u, v):
         None
     
     """
-    if 0 in dict(G[u][v]).keys():
+    if 0 in dict(G[u][v]).keys(): 
         return dict(G[u][v])[0]
     else:
         return dict(G[u][v])
@@ -326,13 +327,13 @@ def generar_instrucciones(G, camino):
         None
     """
     instrucciones = []
-    i = 0
+    i = 0 
     AN_prev = None
     nombre_calle = None
     dist_acum = 0 # Variable para acumular la distancia cuando se recorre la misma calle
 
 
-    while i < len(camino) - 1:
+    while i < len(camino) - 1: 
         u = camino[i]
         v = camino[i+1]
         datos = datos_arista(G, u, v)
@@ -403,9 +404,9 @@ def generar_instrucciones(G, camino):
                             angulos.append((AN_s, s))
 
                         # ordenar por ángulo
-                        angulos.sort(key=lambda x: x[0])
+                        angulos.sort(key=lambda x: x[0], reverse=True)
 
-                        # decidir cuál es la salida REAL
+                        # encuentro la salida, contando en sentido antihorario
                         salida_real = 1
                         for ang, nodo_destino in angulos:
                             if nodo_destino == v:
@@ -418,7 +419,7 @@ def generar_instrucciones(G, camino):
                         if len(giro.split()) == 2:
                             instrucciones.append(f"{giro} por {nombre_calle_actual} ")
                         else: 
-                            instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
+                            instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")
                     AN_prev = AN_new
                     nombre_calle = nombre_calle_actual
                     dist_acum = dist_actual
@@ -446,7 +447,7 @@ def dibujar_ruta(G, camino):
     Raises:
         None
     """
-    # Crear posiciones geográficas
+    # Crear posiciones geográficas, para que no sean aleatorias
     pos = {n: (G.nodes[n]["x"], G.nodes[n]["y"]) for n in G.nodes}
 
     print("Dibujando ruta sobre el grafo...")
@@ -456,13 +457,13 @@ def dibujar_ruta(G, camino):
     # Dibujar grafo base
     nx.draw(G, pos=pos, node_size=1, width=0.2, edge_color="gray", arrows=False, alpha=0.6)
 
-    # Aristas de la ruta
+    # Añadir las aristas de la ruta
     edges_ruta = list(zip(camino[:-1], camino[1:]))
 
     # Dibujar la ruta resaltada
     nx.draw_networkx_edges(G, pos, edgelist=edges_ruta, width=3, edge_color="blue")
 
-    # Nodo origen (verde) y destino (rojo)
+    # Poner el nodo origen (verde) y destino (rojo)
     nx.draw_networkx_nodes(G, pos, nodelist=[camino[0]], node_color="green", node_size=80)
     nx.draw_networkx_nodes(G, pos, nodelist=[camino[-1]], node_color="red", node_size=80)
 
@@ -486,20 +487,23 @@ if __name__ == "__main__":
 
         print("\nUbicación actual:")
         print("Formato: Nombre calle, número")
+        # Pedimos la dirección de origen
         dir_origen, lat_o, lon_o = pedir_direccion_usuario(callejero,"Origen -> ")
 
 
         print("\nDestino")
         print("Formato: Nombre calle, número")
+        # Pedimos la dirección de destino
         dir_destino, lat_d, lon_d = pedir_direccion_usuario(callejero, "Destino -> ")
         if dir_destino == None:
             print("Destino vacío. Terminando programa...")
             break
 
+        # Obtenemos los nodos más cercanos a las coordenadas dadas
         nodo_origen = nodo_cercano(G, lat_o, lon_o)
         nodo_destino = nodo_cercano(G, lat_d, lon_d)
 
-        
+        # Pedimos el modo de cálculo
         peso = elegir_modo()
 
         # Calculamos el camino mínimo
@@ -515,4 +519,5 @@ if __name__ == "__main__":
         for instr in instrucciones:
             print("•", instr)
 
+        # Dibujamos la ruta sobre el grafo
         dibujar_ruta(G, camino)
