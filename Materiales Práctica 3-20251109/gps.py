@@ -6,6 +6,7 @@ from callejero import *
 import math
 from grafo_pesado import camino_minimo
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 
@@ -88,6 +89,35 @@ def elegir_modo():
         peso = peso_tiempo_con_semaforos
 
     return peso
+
+
+def haversine(lat1: np.float64, lon1:np.float64, lat2:np.float64, lon2:np.float64) -> np.float64:
+    """
+    Method to compute the haversite distance between 2 pair of coordinates
+
+    Args:
+        lat1: pimera latitude
+        lon1: primera longitude
+        lat2: segunda latitude
+        lon2: segunda longitude
+    Returns:
+        float: distancia en metros
+    """
+    # Calculamos la diferencia entre as latitudes y longitudes
+    dLat = (lat2 - lat1) * np.pi / 180.0
+    dLon = (lon2 - lon1) * np.pi / 180.0
+ 
+    # Convertimos a radianes
+    lat1 = (lat1) * np.pi / 180.0
+    lat2 = (lat2) * np.pi / 180.0
+ 
+    # Aplicamos la formula
+    a = (pow(np.sin(dLat / 2), 2) + pow(np.sin(dLon / 2), 2) * np.cos(lat1) * np.cos(lat2))
+    rad = 6371
+    c = 2 * np.arcsin(np.sqrt(a))
+
+    # Retornamos distancia en m
+    return (rad * c) * 1000
     
 
 def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
@@ -97,12 +127,13 @@ def peso_longitud(G: nx.DiGraph, u: object, v: object) -> float:
     Se usará para camino mínimo con la función camino_minimo de grafo_pesado.
     """
     datos = datos_arista(G, u, v)
-    return datos.get("length", 10**10) # Si no hay longitud devuele un numero enorme para evitar esa calle
+    
+    return datos.get("length", 1e6) # Si no hay longitud devuele un numero enorme para evitar esa calle
     
 def peso_tiempo(G, u, v):
     datos = datos_arista(G, u, v)
 
-    L = datos.get("length", 1.0)
+    L = datos.get("length", 1e6)
     vmax = obtener_velocidad_maxima(datos)
     v_ms = vmax * (1000 / 3600)
 
@@ -111,14 +142,17 @@ def peso_tiempo(G, u, v):
 def peso_tiempo_con_semaforos(G, u, v):
     datos = datos_arista(G, u, v)
 
-    L = datos.get("length", 1.0)
+    L = datos.get("length", 1e6)
     vmax = obtener_velocidad_maxima(datos)
     v_ms = vmax * (1000 / 3600)
 
     tiempo_base = L / v_ms
-    
-    p = 0.8
-    retraso = p * 30    # tiempo esperado por cruce
+
+    sucesores = list(G.successors(v))
+    retraso = 0
+    if len(sucesores) >=2:
+        p = 0.8
+        retraso = p * 30    # tiempo esperado por cruce
 
     return tiempo_base + retraso
 
@@ -128,12 +162,12 @@ def obtener_velocidad_maxima(datos):
 
     if maxspeed is None:
         tipo_via = datos.get("highway", None)
-        return int(MAX_SPEEDS.get(tipo_via, 50))
+        return int(MAX_SPEEDS[tipo_via])
 
-    if isinstance(maxspeed, list):
+    if type(maxspeed) == list:
         return min([int(i) for i in maxspeed])
     
-    return int(maxspeed)
+    return 50
 
 # SECCIÓN 4 — Cálculo de ángulos y giros
 
@@ -189,7 +223,7 @@ def generar_instrucciones(G, camino):
         # CASO 1: ROTONDA
         # Sin este apartado las intrucciones repetirian giros innecesarios y daria indicaciones incorrectas
 
-        if datos.get("junction") == "roundabout":# Comprobamos si viene una rotonda
+        if datos.get("junction") in ["roundabout", "circular"]:# Comprobamos si viene una rotonda
             salida = 1
             j = i + 1
 
@@ -205,7 +239,7 @@ def generar_instrucciones(G, camino):
                 v2 = camino[j+1]    
                 datos2 = datos_arista(G, u2, v2)
 
-                if datos2.get("junction") == "roundabout":
+                if datos2.get("junction") in ["roundabout", "circular"]:
                     salida += 1
                     j += 1
                 else: # Si no estoy en la rotonda salgo del bucle
@@ -242,11 +276,32 @@ def generar_instrucciones(G, camino):
                     # Si cambiamos de calle, indicamos el tipo de giro
                     if dist_acum > 0:
                         instrucciones.append(f"Sigue por {nombre_calle} durante {dist_acum:.0f} m.")
-                    giro = tipo_giro(AN_prev, AN_new)
-                    if len(giro.split()) == 2:
-                        instrucciones.append(f"{giro} por {nombre_calle_actual} ")
-                    else: 
-                        instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
+
+                    sucesores = list(G.successors(u))
+                    if len(sucesores) >= 3:
+                        # calculamos ángulo de cada salida
+                        angulos = []
+                        for s in sucesores:
+                            AN_s = ang_norte(G, u, s)
+                            angulos.append((AN_s, s))
+
+                        # ordenar por ángulo
+                        angulos.sort(key=lambda x: x[0])
+
+                        # decidir cuál es la salida REAL
+                        salida_real = 1
+                        for ang, nodo_destino in angulos:
+                            if nodo_destino == v:
+                                break
+                            salida_real += 1
+
+                        instrucciones.append(f"Toma la {salida_real}ª salida hacia {nombre_calle_actual}.")
+                    else:
+                        giro = tipo_giro(AN_prev, AN_new)
+                        if len(giro.split()) == 2:
+                            instrucciones.append(f"{giro} por {nombre_calle_actual} ")
+                        else: 
+                            instrucciones.append(f"{giro} y continúa por {nombre_calle_actual} ")#durante {dist_siguiente:.0f} m.
                     AN_prev = AN_new
                     nombre_calle = nombre_calle_actual
                     dist_acum = dist_actual
@@ -333,7 +388,3 @@ if __name__ == "__main__":
             print("•", instr)
 
         dibujar_ruta(G, camino)
-
-        
-
-

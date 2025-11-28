@@ -52,32 +52,41 @@ def dijkstra(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph, obj
         Si G.dijksra(1)={2:1, 3:2, 4:1} entonces 1 es padre de 2 y de 4 y 2 es padre de 3.
         En particular, un camino mínimo desde 1 hasta 3 sería 1->2->3.
     """
+    # Comprobamos si el origen es hasheable sino raise error
     try:
         hash(origen)
     except:
         raise TypeError
     
+    # Inicializamos los padres, distancias y visitados
     padre = {}
     d = {}
     visitado = {}
 
+    # Para cada nodo inicializamos padre a None, a no visitado y distancia a infinito
     for v in G.nodes:
         padre[v] = None
         visitado[v] = False
         d[v] = np.inf
     
+    # Ponemos distancia al origen como 0 e inicializamos el heap Q con tupla (distancia, origen)
     d[origen] = 0
     Q = [(0, origen)]
 
     while Q:
+        # Ectraemos el v con menor distancia
         _, v = heapq.heappop(Q)
         
+        # Si v no ha sido visitado, ponemos v como visitado
         if visitado[v] == False:
             visitado[v] = True
             
+            # Para cada nodo adyacente de v
             for x in G.neighbors(v):
+                # Calculamos peso
                 w_vx = peso(G, v, x)                
                 
+                # Calculamos distancia desde v a nodo adyacente y si es mejor actualizamos padre, distancia y heap
                 if d[x] > d[v] + w_vx:
                     d[x] = d[v] + w_vx
                     padre[x] = v
@@ -104,16 +113,20 @@ def camino_minimo(G: Union[nx.Graph, nx.DiGraph], peso: Union[Callable[[nx.Graph
     Raises:
         TypeError: Si origen o destino no son "hashable".
     """
+    # Comprobamos si el origen y destino son hasheables y si no devolvemos error
     try:
         hash(origen)
         hash(destino)
     except:
         TypeError
 
+    # Cogemos diccionario de padres
     padre = dijkstra(G, peso, origen)
 
+    # Creamos lista de camino con el destinio
     camino = [destino]
 
+    # Recorremos el diccionario con un puntero e insertamos padre al principio
     puntero = destino
     while puntero != origen:
         puntero = padre[puntero]
@@ -139,29 +152,36 @@ def prim(G: nx.Graph, peso:Callable[[nx.Graph, object, object], float])-> Dict[o
             1 es padre de 2 y de 4
             2 es padre de 3
     """    
+    # Inicializamos padres, coste minimo, en Q y heap Q
     padre = {}
     coste_minimo = {}
     en_Q = {}
     Q = []
 
+    # Para cada nodo del grafo ponemos padre None, coste minimo infinito, añadimos tupla de (coste minimo, nodo) al heap y ponmeos en Q como true
     for v in G.nodes:
         padre[v] = None
         coste_minimo[v] = np.inf
         heapq.heappush(Q, (coste_minimo[v], v))
         en_Q[v] = True
 
+    # Elegimos el primer nodo como "origen" y ponmeos el coste minimo como 0 y lo ponmeos en el heap Q
     raiz = list(G.nodes)[0]
     coste_minimo[raiz] = 0
     heapq.heappush(Q, (0, raiz))
 
     while Q:
+        # Cogemos v con menor coste minimo y los sacamos de Q
         _, v = heapq.heappop(Q)
         en_Q[v] = False
         
+        # Para cada nodo adyacente de v y que este en Q
         for x in G.neighbors(v):
             if en_Q[x] == True: 
+                # Calculamos el peso
                 w_vx = peso(G, v, x)
-            
+
+                # Si el peso calculado es menor que el que tenemos guardado, actualizamos el coste minimo, padre y añadimos tupla al heap Q
                 if w_vx < coste_minimo[x]:
                     coste_minimo[x] = w_vx
                     padre[x] = v
